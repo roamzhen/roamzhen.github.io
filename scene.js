@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createTransparentRenderer } from "./renderer.js";
 import { illustrationPipeline, paintModel } from "./illustration.js";
 
-export async function mount(portrait) {
+export async function mount(portrait, { bytes, base }) {
   const canvas = portrait.querySelector("canvas");
   const spin = portrait.querySelector(".spin");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,7 +15,7 @@ export async function mount(portrait) {
   camera.lookAt(0, 1.135, 0);
   let operator;
   try {
-    const model = await new GLTFLoader().loadAsync("./assets/roam-operator.glb?v=painted-cartoon");
+    const model = await new GLTFLoader().parseAsync(bytes, base);
     operator = model.scene;
   } catch (error) {
     renderer.dispose();

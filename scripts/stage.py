@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    ".nojekyll", "404.html", "index.html", "studio.css", "archive.css", "main.js", "scene.js", "room.js", "renderer.js",
+    ".nojekyll", "404.html", "index.html", "studio.css", "archive.css", "main.js", "scene.js", "room.js", "renderer.js", "model.js",
     "illustration.js", "atmosphere.js",
     "life.json", "portrait.png", "assets/workshop-diorama.webp", "assets/workshop-diorama-760.webp", "assets/workshop-diorama.glb", "assets/lingnan-sky.webp",
     "assets/roam-operator.webp", "assets/roam-operator.glb", "assets/vendor/three/LICENSE",

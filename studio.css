@@ -117,6 +117,9 @@ main:focus { outline: none; }
 .room[data-3d="on"] #room-canvas { opacity: 1; cursor: grab; }
 .room[data-3d="on"] #room-canvas:active { cursor: grabbing; }
 .room[data-3d="on"] .room-art { opacity: 0; pointer-events: none; }
+.model-retry { position: absolute; z-index: 2; top: 8px; right: 8px; min-height: 34px; padding: 4px 8px; border: 1px solid #866744; border-radius: 5px; background: #fcf0cc; color: #304638; font-size: 12px; font-weight: 650; }
+.model-retry:hover { background: #fff5df; }
+.model-retry:disabled { cursor: progress; }
 .room[data-light="night"] .room-art { filter: brightness(.66) saturate(.79) hue-rotate(11deg); }
 .sill-tools { display: flex; align-items: center; gap: 8px; flex: none; }
 .room-controls { display: flex; gap: 1px; padding: 2px; background: #263c31; border: 1px solid #c0b38460; border-radius: 6px; }

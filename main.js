@@ -1,3 +1,5 @@
+import { downloadModel } from "./model.js";
+
 const routes = {
   now: { title: "工作室", icon: "home" },
   works: {
@@ -375,17 +377,35 @@ lightButton.addEventListener("click", () => {
 
 windowLinks();
 loadData();
-function loadVisibleModel(container, module) {
+function loadVisibleModel(container, module, path, priority = "auto") {
+  const retry = container.querySelector(".model-retry");
+
+  async function load() {
+    retry.disabled = true;
+    retry.textContent = "正在加载…";
+    try {
+      const [{ mount }, model] = await Promise.all([module(), downloadModel(path, priority)]);
+      await mount(container, model);
+      retry.hidden = true;
+    } catch (error) {
+      container.dataset["3d"] = "off";
+      retry.hidden = error?.name !== "ModelDownloadError";
+      console.warn("3D preview unavailable", error);
+    } finally {
+      retry.disabled = false;
+      retry.textContent = "重试 3D";
+    }
+  }
+
+  retry.addEventListener("click", load);
   const observer = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
-    module().then(({ mount }) => mount(container)).catch((error) => {
-      container.dataset["3d"] = "off";
-      console.warn("3D preview unavailable", error);
-    });
+    load();
   }, { rootMargin: "120px" });
   observer.observe(container);
 }
 
-loadVisibleModel(room, () => import("./room.js"));
-loadVisibleModel(document.querySelector("#portrait-view"), () => import("./scene.js"));
+loadVisibleModel(room, () => import("./room.js"), "./assets/workshop-diorama.glb?v=desk-surface-fix");
+loadVisibleModel(document.querySelector("#portrait-view"), () => import("./scene.js"),
+  "./assets/roam-operator.glb?v=painted-cartoon", "low");

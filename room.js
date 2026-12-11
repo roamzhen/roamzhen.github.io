@@ -39,7 +39,7 @@ function floorShadow(width, depth) {
   return shadow;
 }
 
-export async function mount(room) {
+export async function mount(room, { bytes, base }) {
   const canvas = room.querySelector("canvas");
   const controls = room.closest(".room-frame").querySelector(".room-controls");
   const hint = document.querySelector("#room-instructions");
@@ -48,7 +48,7 @@ export async function mount(room) {
 
   let model;
   try {
-    const asset = await new GLTFLoader().loadAsync("./assets/workshop-diorama.glb?v=desk-surface-fix");
+    const asset = await new GLTFLoader().parseAsync(bytes, base);
     model = asset.scene;
   } catch (error) {
     renderer.dispose();
