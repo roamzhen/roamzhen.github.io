@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee5ce">
+  <meta name="description" content="叶记经营所。一个人做作品、管开销、记旅途的公开经营档案。">
+  <title>叶记经营所 · ROAM &amp; CO.</title>
+  <link rel="icon" type="image/png" href="./portrait.png">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./archive.css">
+  <script type="importmap">
+    {"imports":{"three":"./assets/vendor/three/build/three.webgpu.js","three/webgpu":"./assets/vendor/three/build/three.webgpu.js","three/tsl":"./assets/vendor/three/build/three.tsl.js","three/addons/":"./assets/vendor/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 19c2-5 7-9 13-12M5 14C4 7 10 4 20 4c0 8-4 14-12 13M9 19c4 1 9 0 11-4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+    <symbol id="i-projects" viewBox="0 0 24 24"><path d="M4 5h16v12H4zM8 20l4-3 4 3M8 9h8m-8 4h5"/></symbol>
+    <symbol id="i-books" viewBox="0 0 24 24"><path d="M12 6c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 2zm0 0v14M6 8l3 1m-3 3 3 1m6-4 3-1m-3 5 3-1"/></symbol>
+    <symbol id="i-spend" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zm4 5h6m-6 4h6m-6 4h2"/></symbol>
+    <symbol id="i-trips" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zm6-2v14m6-12v14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11 8.8 8.8 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v5m8-5v5M4 11h16"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 5v5h-5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="topbar">
+    <div class="shell header-inner">
+      <a href="#now" class="wordmark" data-route="now" aria-label="叶记经营所首页">
+        <span class="brand-icon"><svg><use href="#i-leaf"/></svg></span>
+        <span><b>ROAM &amp; CO.</b><span>叶记经营所</span></span>
+      </a>
+      <nav class="topnav" aria-label="经营所">
+        <a href="#now" data-route="now" aria-current="page"><svg><use href="#i-home"/></svg>工作室</a>
+        <a href="#works" data-route="works"><svg><use href="#i-projects"/></svg>项目</a>
+        <a href="#books" data-route="books"><svg><use href="#i-books"/></svg>财务</a>
+        <a href="#spend" data-route="spend"><svg><use href="#i-spend"/></svg>开销</a>
+        <a href="#trips" data-route="trips"><svg><use href="#i-trips"/></svg>旅途</a>
+      </nav>
+      <div class="edition"><span class="live-dot"></span> 公开档案</div>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <div id="home">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow mast-label"><span></span> 一人工作室</p>
+          <h1>叶记经营所<span class="title-dot">.</span></h1>
+          <p class="intro">把人生当成一家小公司来经营。</p>
+        </div>
+        <div class="period"><svg><use href="#i-calendar"/></svg><div><span>经营档案</span><strong id="current-period">2026 年 12 月</strong></div></div>
+      </header>
+
+      <div class="hero">
+        <section class="room-frame" aria-label="工作室场景">
+          <div class="room" id="room" data-light="day">
+            <img class="room-art" src="./assets/workshop-diorama.webp" srcset="./assets/workshop-diorama-760.webp 760w, ./assets/workshop-diorama.webp 1536w" sizes="(max-width: 820px) 100vw, 970px" alt="岭南工作室的手绘微缩模型，拱窗前有书桌，墙上挂着项目板和旅行地图。" width="1536" height="1024" fetchpriority="high">
+            <canvas id="room-canvas" aria-hidden="true"></canvas>
+            <a href="#books" class="hotspot spot-books" data-route="books"><svg><use href="#i-books"/></svg><span>财务账簿</span></a>
+            <a href="#works" class="hotspot spot-works" data-route="works"><svg><use href="#i-projects"/></svg><span>项目看板</span></a>
+            <a href="#spend" class="hotspot spot-spend" data-route="spend"><svg><use href="#i-spend"/></svg><span>开销抽屉</span></a>
+            <a href="#trips" class="hotspot spot-trips" data-route="trips"><svg><use href="#i-trips"/></svg><span>旅行地图</span></a>
+            <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="room-caption">
+            <span class="sill-name"><svg><use href="#i-home"/></svg> 岭南工作室</span>
+            <span id="room-instructions">点纸签打开档案</span>
+            <div class="sill-tools">
+              <div class="room-controls" id="room-controls" role="group" aria-label="工作室视角" hidden>
+                <button type="button" data-room-turn="-1" aria-label="向左转动" title="向左转动"><svg><use href="#i-left"/></svg></button>
+                <button type="button" data-room-reset aria-label="重置视角" title="重置视角"><svg><use href="#i-turn"/></svg></button>
+                <button type="button" data-room-turn="1" aria-label="向右转动" title="向右转动"><svg><use href="#i-right"/></svg></button>
+              </div>
+              <button class="lighting" id="lighting" type="button" aria-pressed="false" aria-label="切换夜间灯光" title="切换夜间灯光"><svg><use href="#i-moon"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="operator" aria-labelledby="operator-title">
+          <div class="operator-top"><span class="operator-identity"><img src="./portrait.png" alt="" width="23" height="23">经营者</span><span class="operator-number">ROAM</span></div>
+          <div class="portrait-view" id="portrait-view">
+            <span class="portrait-halo"></span><span class="portrait-ground"></span>
+            <img class="operator-poster" src="./assets/roam-operator.webp?v=painted-cartoon" alt="以叶振鹏公开头像为原型的手绘卡通角色" width="420" height="420">
+            <canvas id="operator-canvas" aria-hidden="true"></canvas>
+            <button type="button" class="spin" id="spin" aria-label="转动经营者角色" title="转动角色" hidden><svg><use href="#i-turn"/></svg></button>
+          </div>
+          <div class="operator-content">
+            <h2 id="operator-title">叶振鹏</h2>
+            <p class="operator-role">独立创作者 <span>·</span> 广州</p>
+            <div id="operator-update" class="dispatch">
+              <p class="eyebrow dispatch-label"><span></span> 工作室近况</p>
+              <p id="dispatch-copy">在做游戏，也在搭自己的工作室。</p>
+            </div>
+            <a class="primary-button" href="#works" data-route="works">查看项目近况 <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="overview" aria-labelledby="overview-title">
+        <div class="section-head"><h2 id="overview-title">档案橱窗</h2><p id="overview-asof"></p></div>
+        <div id="overview-cards" class="overview-cards"></div>
+        <p id="data-error" role="status" hidden>公开档案暂时无法读取。<button class="text-action" id="retry" type="button">重试</button></p>
+      </section>
+      <noscript><p>启用 JavaScript 后可浏览公开项目、财务、开销和旅途档案。</p></noscript>
+    </div>
+
+    <div id="archive" class="archive" hidden>
+      <div class="archive-path">
+        <a class="back" href="#now" data-route="now"><svg><use href="#i-back"/></svg>回工作室</a>
+        <time id="archive-date" hidden></time>
+      </div>
+      <header class="archive-head">
+        <span class="archive-emblem" id="archive-icon" aria-hidden="true"></span>
+        <div><h1 id="archive-title" tabindex="-1"></h1><p id="archive-intro"></p></div>
+      </header>
+      <div class="archive-spread">
+        <div class="archive-window">
+          <div class="window-casing">
+            <div class="window-view">
+              <div id="window-picture" class="window-picture"></div>
+              <div class="window-light" aria-hidden="true"></div>
+              <div class="window-dust" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <button type="button" class="window-action" id="window-action"><span></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+          <div class="window-sill" aria-hidden="true"></div>
+        </div>
+        <section class="archive-panel" id="archive-panel" aria-labelledby="panel-title">
+          <header class="panel-heading">
+            <span id="panel-icon" aria-hidden="true"></span>
+            <h2 id="panel-title" tabindex="-1"></h2>
+          </header>
+          <div id="archive-body"></div>
+        </section>
+      </div>
+      <nav id="window-nav" class="window-nav" aria-label="经营所橱窗"></nav>
+    </div>
+  </main>
+
+  <footer class="bottom shell">
+    <span><svg><use href="#i-leaf"/></svg> ROAM &amp; CO. <span class="caption-separator">/</span> 叶记经营所</span>
+    <span><svg><use href="#i-lock"/></svg> 公开记录经脱敏处理</span>
+  </footer>
+</body>
+</html>

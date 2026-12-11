@@ -1,0 +1,69 @@
+{
+  "updated": "2026-12-10",
+  "period": "2026-12",
+  "dispatch": "《无限搜打撤》完成三世界内部回归，工作室目前把精力放在可玩的版本上。",
+  "projects": [
+    {
+      "title": "无限搜打撤",
+      "kind": "独立游戏",
+      "stage": 3,
+      "summary": "俯视角搜打撤原型。可从局外整备进入远征，带回物资并再次出发。",
+      "performance": "内部验证覆盖三个世界。外部试玩指标待积累。",
+      "updated": "2026-12"
+    },
+    {
+      "title": "gimho",
+      "kind": "原创世界",
+      "stage": 1,
+      "summary": "正在建立世界观，游戏形式待定。",
+      "performance": "已进入设定阶段。",
+      "updated": "2026-12"
+    },
+    {
+      "title": "岭南场景",
+      "kind": "美术实验",
+      "stage": 2,
+      "summary": "测试岭南建筑模块在游戏引擎里的表现。",
+      "performance": "两栋建筑样件已进引擎。",
+      "updated": "2026-10"
+    }
+  ],
+  "finance": [
+    {
+      "period": "2026-12",
+      "rows": []
+    },
+    {
+      "period": "2026-08",
+      "rows": [
+        { "category": "安全储备", "item": "应急资金", "status": "保留" },
+        { "category": "长期配置", "item": "长线储备", "status": "保留" },
+        { "category": "运营资金", "item": "日常与创作试验", "status": "使用中" },
+        { "category": "收入结构", "item": "被动收入", "status": "有进项" }
+      ]
+    }
+  ],
+  "expenses": [
+    {
+      "period": "2026-12",
+      "rows": []
+    },
+    {
+      "period": "2026-08",
+      "rows": [
+        { "category": "居住", "item": "生活基础开销", "status": "分类记录" },
+        { "category": "餐饮", "item": "日常伙食", "status": "分类记录" },
+        { "category": "交通", "item": "日常与差旅交通", "status": "分类记录" },
+        { "category": "创作", "item": "项目试验与制作", "status": "分类记录" }
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "period": "2026-11",
+      "region": "欧洲",
+      "status": "计划",
+      "note": "留过一份城市路线草案，实际到访情况待补记。"
+    }
+  ]
+}
