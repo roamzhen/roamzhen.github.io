@@ -38,7 +38,10 @@ export function paintModel(model, { night, clock, room = false }) {
     const dapple = smoothstep(-0.42, 0.42, movingShade.add(brokenShade.mul(0.46))).mul(0.40).add(0.60);
     const projection = opening.mul(sill).mul(floorFacing).mul(dapple)
       .mul(smoothstep(-0.12, 0.24, fromWindow));
-    const sunny = daylight.add(projection.mul(vec3(0.34, 0.24, 0.12)));
+    // Match the muntins of the new sash, in window space.
+    const bars = archZ.sub(.42).mul(Math.PI / .72).sin().abs();
+    const throughGlass = smoothstep(.035, .27, bars).mul(.7).add(.3);
+    const sunny = daylight.add(projection.mul(throughGlass).mul(vec3(.28, .22, .14)));
 
     const lampVector = vec3(...lampPosition).sub(p);
     const falloff = float(1).sub(smoothstep(0.10, 2.40, lampVector.length())).pow(1.5);
@@ -47,7 +50,10 @@ export function paintModel(model, { night, clock, room = false }) {
     const moonlit = mix(vec3(0.23, 0.31, 0.50), vec3(0.48, 0.59, 0.78), levels)
       .add(vec3(1.52, 0.79, 0.30).mul(lampLight))
       .add(vec3(0.06, 0.12, 0.23).mul(rim));
-    lighting = mix(sunny, moonlit, night);
+    const stand = p.xz.sub(vec2(1.83, 1.16)).length();
+    const contact = float(1).sub(smoothstep(.25, .56, stand))
+      .mul(float(1).sub(smoothstep(.14, .20, p.y))).mul(.38);
+    lighting = mix(sunny, moonlit, night).mul(float(1).sub(contact));
   }
 
   function painted(original) {
@@ -59,7 +65,9 @@ export function paintModel(model, { night, clock, room = false }) {
       opacity: original.opacity,
     });
     const base = original.map ? texture(original.map).rgb : vec3(1);
-    material.colorNode = base.mul(original.color ?? new Color(0xffffff)).mul(lighting);
+    const albedo = base.mul(original.color ?? new Color(0xffffff));
+    const paper = vec3(1.04, 1.0, .93).mul(luminance(albedo));
+    material.colorNode = mix(albedo, paper, room ? .24 : .14).mul(lighting);
     materials.set(original, material);
     return material;
   }

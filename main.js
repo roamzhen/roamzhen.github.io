@@ -935,6 +935,6 @@ function loadVisibleModel(container, module, path, priority = "auto") {
   observer.observe(container);
 }
 
-loadVisibleModel(room, () => import("./room.js"), "./assets/workshop-diorama.glb?v=river-studio");
+loadVisibleModel(room, () => import("./room.js"), "./assets/workshop-diorama.glb?v=river-sash");
 loadVisibleModel(document.querySelector("#portrait-view"), () => import("./scene.js"),
-  "./assets/roam-operator.glb?v=river-artist", "low");
+  "./assets/roam-operator.glb?v=river-beret", "low");
