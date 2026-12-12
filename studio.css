@@ -274,3 +274,131 @@ main:focus { outline: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .dust { display: none; }
 }
+
+/* A river panorama connects the rooms. */
+body {
+  --sun:#f8b665; --cloud:#fffae6; --far:#cedbc2; --hill:#91b4a1; --grove:#416657;
+  --tile:#bd6743; --wall:#eac89b; --lit:#fbe2a5; --water:#86bcb5;
+  background: radial-gradient(ellipse at 10% 12%, #fff9e7, transparent 45%),
+    linear-gradient(#daeadc 0, #fff1ce 238px, #f7ecd1 540px, #f1e4c6);
+}
+.masthead, .archive-head { position: relative; isolation: isolate; }
+.river {
+  position: absolute; pointer-events: none; z-index: -1; right: 6%; bottom: -11px;
+  height: 100%; width: 74%; stroke: none;
+}
+.river .river-boat { transform-origin: center; }
+.masthead { align-items: center; padding: 22px 0; }
+.masthead h1 { font-size: clamp(42px, 4vw, 62px); }
+.period { background: #fff5dceb; border: 1px solid #bfab80; box-shadow: inset 0 0 0 3px #fff8e6, 0 3px 0 #b38c592e; }
+.topbar { background: #fff9e8f5; }
+.topnav [aria-current] { color: #fffae6; background: #355542; box-shadow: inset 0 0 0 3px #355542, inset 0 0 0 4px #e7d6a33d, 0 2px 0 #243f2e; }
+.mode-switch {
+  width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  background: #f5e6bd; color: #634824; border: 1px solid #c9b482; margin-left: 8px;
+}
+.mode-switch svg { width: 19px; height: 19px; }
+.mode-switch:hover { background: #ffdb8a; }
+.portrait-halo {
+  background: linear-gradient(#ffe9a83b, #ffdb8d38), url("./assets/lingnan-sky.webp") center / cover;
+  border: 3px double #a49b7099; border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px;
+}
+.overview { background: none; padding: 0; border: 0; box-shadow: none; }
+.section-head { gap: 14px; margin-bottom: 16px; }
+.section-head::before { content: ""; height: 1px; flex: 1; background: currentColor; opacity: .25; order: 1; }
+.section-head p { order: 2; }
+.overview-card {
+  position: relative; overflow: hidden; padding: 0 0 14px; gap: 4px 0; border-radius: 14px 14px 7px 7px;
+  box-shadow: 0 3px #ab8e5f50, 0 7px 16px #71482511; background: #fff6df;
+}
+.overview-card img { width: 100%; height: auto; aspect-ratio: 2.2; object-fit: cover; grid-column: 1/-1; transition: filter .3s; }
+.overview-card[data-route="books"] img { object-position: 50% 60%; }
+.overview-card[data-route="trips"] img { object-position: 50% 33%; }
+body[data-night] :is(.overview-card, .window-link) img { filter: brightness(.82) saturate(.88); }
+.overview-card:hover img { filter: saturate(1.25) brightness(1.06); }
+.overview-card .card-label, .overview-card strong { padding-inline: 14px 0; }
+.overview-card .card-label { margin-top: 7px; font-weight: 650; }
+.overview-card > :last-child { grid-row: 2/4; margin-right: 14px; }
+.overview-card strong { font-size: clamp(14px, 1.3vw, 18px); }
+@media (min-width: 821px) and (max-width: 1030px) {
+  .topnav a { padding-inline: 8px; }
+  .header-inner { gap: 8px; }
+  .river { width: 67%; right: 5%; bottom: -17%; }
+}
+@media (max-width: 820px) {
+  .header-inner { position: relative; }
+  .topnav a { padding-inline: 7px; }
+  .edition { display: flex; font-size: 0; gap: 0; }
+  .edition .live-dot { display: none; }
+  .river { width: 70%; right: 1%; bottom: -19%; }
+  .overview-card img { aspect-ratio: 1.75; }
+}
+@media (max-width: 690px) {
+  .edition { position: absolute; top: 8px; right: 0; font-size: 11px; gap: 5px; }
+  .header-inner { min-height: 0; flex-direction: column; align-items: stretch; gap: 7px; padding-block: 10px 7px; }
+  .topnav a { flex: 1; justify-content: center; }
+  .masthead { align-items: start; padding-block: 16px 30px; }
+  .masthead h1 { font-size: clamp(31px, 8vw, 40px); }
+  .masthead .intro { font-size: 12px; }
+  .river { width: 72%; right: 0; height: auto; aspect-ratio: 960/180; bottom: -3px; }
+  .overview-card .card-label, .overview-card strong { padding-left: 9px; }
+  .overview-card > :last-child { margin-right: 8px; width: 14px; }
+}
+@media (max-width: 390px) {
+  #room-instructions { display: none; }
+  .masthead { padding-bottom: 37px; }
+  .masthead .river { width: 84%; }
+  .period { padding-inline: 5px; }
+}
+body[data-night] {
+  --sun:#ffe9b1; --cloud:#627d88; --far:#496572; --hill:#355561; --grove:#172f38;
+  --tile:#cb754d; --wall:#8c765b; --lit:#ffe29d; --water:#629093;
+  background: radial-gradient(ellipse at 64% 18%, #47616e, transparent 43%), linear-gradient(#1f3340,#16282d 900px);
+}
+body[data-night] :is(.topbar, .bottom, .section-head, .section-head p, .masthead h1, .masthead .eyebrow, .intro, .archive-head, .archive-head p, .archive-path, .archive-path .back, .edition) { color: #ffedc6; }
+body[data-night] .topbar { background: #182f35; }
+body[data-night] .topnav a { color: #f8e9c4; }
+body[data-night] .topnav a:is(:hover,[aria-current]) { background: #45645a; }
+body[data-night] .portrait-halo { filter: brightness(.75) hue-rotate(36deg); }
+body[data-night] .window-art { filter: sepia(.15) brightness(.82); }
+body[data-night] .hero { box-shadow: 0 7px 0 #102125, 0 20px 54px #0919218f; }
+@media (prefers-reduced-motion: no-preference) {
+  .overview-card, .mode-switch { transition: transform .18s ease; }
+  .overview-card:is(:hover,:focus-visible) { transform: translateY(-4px); }
+  .mode-switch:hover { transform: rotate(-15deg); }
+  .river-boat { animation: float-boat 12s ease-in-out infinite alternate; }
+  @keyframes float-boat { from { transform: translate(454px,144px); } to { transform: translate(484px,147px); } }
+}
+.paper-switch { border: 1px solid #c0b38488; border-radius: 5px; padding: 0 9px; min-height: 35px; background: #21392f; color: #fff1c8; font-size: 12px; }
+.paper-switch:is(:hover,[aria-pressed="true"]) { background: #f5e4bd; color: #263c31; }
+.room[data-no-labels] .hotspot { visibility: hidden; }
+#stamp-total { color: #865335; font-size: 12px; letter-spacing: .04em; }
+body[data-night] #stamp-total { color: #f1c98f; }
+.window-stamp {
+  position: absolute; top: 9px; right: 10px; display: grid; place-items: center;
+  padding: 4px; width: 46px; height: 46px; border-radius: 50%; transform: rotate(12deg);
+  font-size: 10px; font-weight: 750; line-height: 1; color: #a04a30;
+  background: #ffefcfe8; border: 3px double currentColor; box-shadow: 1px 2px 5px #49372045;
+}
+.window-stamp svg { width: 17px; height: 17px; }
+@media (max-width: 580px) {
+  #room-instructions { display: none; }
+  .paper-switch { font-size: 10px; padding-inline: 6px; min-height: 32px; }
+  .room-caption { gap: 4px; }
+  .section-head { gap: 6px; }
+  #stamp-total { font-size: 10px; }
+  .window-stamp { width: 37px; height: 37px; padding: 2px; right: 6px; top: 6px; font-size: 9px; }
+  .window-stamp svg { width: 14px; height: 14px; }
+}
+@media (max-width: 350px) {
+  .sill-name svg, #overview-asof { display: none; }
+  .sill-name { font-size: 9px; }
+  .room-controls button { width: 25px; }
+}
+@media (max-width: 350px) {
+  .hotspot { padding-inline: 4px; gap: 2px; }
+  .room[data-3d="on"] .spot-trips { top: calc(var(--room-y) + 11px); }
+  .room[data-3d="on"] .spot-spend { top: calc(var(--room-y) + 3px); }
+  .bottom { font-size: 10px; gap: 4px; }
+  .bottom .caption-separator { margin-inline: 0; }
+}

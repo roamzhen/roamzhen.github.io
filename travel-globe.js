@@ -1,0 +1,496 @@
+import {
+  CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial,
+  OrthographicCamera, Scene, SphereGeometry, SRGBColorSpace, Vector3,
+} from "three";
+import { createTransparentRenderer } from "./renderer.js";
+import { placePin } from "./travel-map.js";
+
+const initialView = { latitude: 34, longitude: 85 };
+const rad = Math.PI / 180;
+const initialZoom = 1.85;
+const maxZoom = 36;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+// Sample the same equirectangular height field for relief and the HTML anchors.
+async function terrain() {
+  const image = new Image();
+  image.src = "./assets/travel-height.png";
+  const geometry = new SphereGeometry(1, 384, 192);
+  try {
+    await image.decode();
+  } catch {
+    return { geometry, radius: () => 1, elevation: () => 0 };
+  }
+  const sheet = document.createElement("canvas");
+  const w = sheet.width = image.width;
+  const h = sheet.height = image.height;
+  const ctx = sheet.getContext("2d");
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, w, h).data;
+  function sample(x, y) {
+    return pixels[4 * (clamp(y, 0, h - 1) * w + (x + w) % w)] / 255;
+  }
+  function elevation(u, v) {
+    const x = u * w - .5, y = v * h - .5;
+    const i = Math.floor(x), j = Math.floor(y);
+    const a = x - i, b = y - j;
+    return (sample(i, j) * (1-a) + sample(i+1, j) * a) * (1-b)
+      + (sample(i, j+1) * (1-a) + sample(i+1, j+1) * a) * b;
+  }
+  const { position, uv } = geometry.attributes;
+  const point = new Vector3();
+  const relief = .012;
+  for (let i = 0; i < position.count; i++) {
+    const height = elevation(uv.getX(i), 1 - uv.getY(i));
+    point.fromBufferAttribute(position, i).multiplyScalar(1 + height * relief);
+    position.setXYZ(i, point.x, point.y, point.z);
+  }
+  geometry.computeVertexNormals();
+  return { geometry, elevation, radius: p => 1 + relief * elevation(.5 + p.longitude / 360, .5 - p.latitude / 180) };
+}
+
+// SphereGeometry maps the texture's left edge to −180° and its top to the north pole.
+function position(latitude, longitude) {
+  const lat = latitude * rad;
+  const lon = longitude * rad;
+  return new Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon));
+}
+
+// Trace softened height bands once. Their outlines stay vector paths at every zoom.
+function contour(elevation, threshold) {
+  const edges = new Map();
+  const stride = 513;
+  function edge(a, b) {
+    if (!edges.has(a)) edges.set(a, []);
+    edges.get(a).push(b);
+  }
+  const inside = (x, y) => x >= 0 && y >= 0 && x < 512 && y < 256 &&
+    elevation((x + .5) / 512, (y + .5) / 256) >= threshold;
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 512; x++) {
+    if (!inside(x, y)) continue;
+    const i = y * stride + x;
+    if (!inside(x, y-1)) edge(i, i+1);
+    if (!inside(x+1, y)) edge(i+1, i+1+stride);
+    if (!inside(x, y+1)) edge(i+1+stride, i+stride);
+    if (!inside(x-1, y)) edge(i+stride, i);
+  }
+  const path = new Path2D();
+  for (const start of edges.keys()) {
+    let current = start;
+    const points = [];
+    do {
+      points.push([current % stride * 7200 / 512, Math.floor(current / stride) * 7200 / 512]);
+      const next = edges.get(current);
+      const previous = current;
+      current = next.pop();
+      if (!next.length) edges.delete(previous);
+    } while (current !== start);
+    if (points.length < 10) continue;
+    const smooth = points.map(([x,y], i) => {
+      const a = points[(i + points.length - 1) % points.length], b = points[(i+1) % points.length];
+      return [(a[0]+2*x+b[0])/4, (a[1]+2*y+b[1])/4];
+    });
+    let [x,y] = smooth.at(-1);
+    path.moveTo((x+smooth[0][0])/2, (y+smooth[0][1])/2);
+    for (let i = 0; i < smooth.length; i++) {
+      [x,y] = smooth[i];
+      const [nx,ny] = smooth[(i+1) % smooth.length];
+      path.quadraticCurveTo(x, y, (x+nx)/2, (y+ny)/2);
+    }
+    path.closePath();
+  }
+  return path;
+}
+
+function atlasTexture(svg, elevation, geometry) {
+  const land = new Path2D([...svg.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]).join(""));
+  const sheet = document.createElement("canvas");
+  sheet.width = 2560;
+  sheet.height = 1536;
+  const ctx = sheet.getContext("2d");
+  const texture = new CanvasTexture(sheet);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  const bands = [[.045,"#b7ce87"], [.115,"#dad58d"], [.23,"#e6b87c"], [.45,"#d09c70"]]
+    .map(([level, color]) => [contour(elevation, level), color]);
+
+  // Ink details share map coordinates with the coast, so turning never reshuffles them.
+  const peaks = new Path2D(), snow = new Path2D(), shade = new Path2D();
+  let seed = 137;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let y = 80; y < 3500; y += 44) for (let x = 25; x < 7150; x += 54) {
+    const u = x + random()*25, v = y + random()*18;
+    const high = elevation(u/7200, v/3600);
+    const slope = Math.abs(high - elevation(u/7200, (v+32)/3600));
+    if (high > .27 && slope > .085 && random() < .68 && v > 390 && v < 3160) {
+      const r = 18 + random()*16;
+      peaks.moveTo(u-r,v); peaks.lineTo(u,v-r*1.32); peaks.lineTo(u+r,v); peaks.closePath();
+      shade.moveTo(u,v-r*1.32); shade.lineTo(u+r,v); shade.lineTo(u-3,v-2); shade.closePath();
+      snow.moveTo(u-r*.48,v-r*.68); snow.lineTo(u,v-r*1.32); snow.lineTo(u+r*.45,v-r*.72);
+      snow.lineTo(u+r*.15,v-r*.82); snow.lineTo(u,v-r*.59); snow.lineTo(u-r*.2,v-r*.8); snow.closePath();
+    }
+  }
+
+  function paint(scale) {
+    ctx.lineJoin = ctx.lineCap = "round";
+    const stroke = (path, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(path);
+    };
+    const fill = (path, color) => { ctx.fillStyle = color; ctx.fill(path, "evenodd"); };
+    // Keep wave ornaments small even when a single bay fills the screen.
+    const waves = new Path2D();
+    const size = 12 / scale;
+    const transform = ctx.getTransform();
+    const x0 = Math.max(0, -transform.e / transform.a);
+    const x1 = Math.min(7200, (sheet.width - transform.e) / transform.a);
+    const y0 = Math.max(0, -transform.f / transform.d);
+    const y1 = Math.min(3600, (sheet.height - transform.f) / transform.d);
+    const spacing = 85 / scale;
+    for (let j = Math.floor(y0/spacing); j <= y1/spacing+1; j++) {
+      for (let i = Math.floor(x0/spacing); i <= x1/spacing+1; i++) {
+        const x = (i + .5 + .31*Math.sin(i*35+j*21)) * spacing;
+        const y = (j + .5 + .32*Math.cos(i*11-j*37)) * spacing;
+        if (x > 7200 || y > 3600 || Math.sin(i*53+j*39) < .25) continue;
+        waves.moveTo(x-size,y);
+        waves.quadraticCurveTo(x-size/2,y+size/2,x,y);
+        waves.quadraticCurveTo(x+size/2,y+size/2,x+size,y);
+      }
+    }
+    stroke(waves, "#e0faf27a", 1.8/scale);
+    const grid = new Path2D();
+    for (let i = 0; i <= 7200; i += 300) {
+      grid.moveTo(i,0); grid.lineTo(i,3600);
+      grid.moveTo(0,i); grid.lineTo(7200,i);
+    }
+    stroke(grid, "#e3fff336", 1.6/scale);
+    stroke(land, "#89d4c5", 24/scale);
+    stroke(land, "#b4e2c6", 14/scale);
+    stroke(land, "#fff0be", 8/scale);
+    fill(land, "#90bc85");
+    ctx.save();
+    ctx.clip(land, "evenodd");
+    for (const [path,color] of bands) fill(path,color);
+    fill(peaks,"#edcd93");
+    fill(shade,"#a77552");
+    stroke(peaks,"#866748",1.6);
+    fill(snow,"#fff9e4");
+    ctx.restore();
+    stroke(land, "#527f69", 2.1/scale);
+  }
+
+  // Repaint a padded geographic window, reusing it during short pans.
+  const uv = geometry.attributes.uv;
+  const original = uv.array.slice();
+  let cache;
+  function update(center, zoom, aspect) {
+    const lon = ((center.longitude + 180) % 360 + 360) % 360 / 360;
+    const lat = .5 - center.latitude / 180;
+    const vertical = Math.min(1, 1.22 * Math.max(1, 1/aspect) / zoom);
+    const horizontal = Math.min(1, 1.22 * Math.max(1, aspect) / zoom);
+    const extent = Math.asin(vertical) / Math.PI;
+    const cosLat = Math.cos(center.latitude * rad) * Math.sqrt(1 - vertical**2) -
+      Math.abs(Math.sin(center.latitude * rad)) * vertical;
+    const span = cosLat <= 0 || horizontal >= cosLat ? .5 : Math.asin(horizontal/cosLat)/(2*Math.PI);
+    const w = Math.min(1, 2.8*span), h = Math.min(1, 2.8*extent);
+    if (cache && cache.w <= w*1.6 && cache.h <= h*1.6 &&
+        (cache.w === 1 || Math.abs(lon-cache.x) + span < cache.w/2) &&
+        (cache.h === 1 || Math.abs(lat-cache.y) + extent < cache.h/2)) return;
+    const x = w === 1 ? .5 : lon, y = h === 1 ? .5 : lat;
+    cache = { x, y, w, h };
+    ctx.resetTransform();
+    ctx.fillStyle = "#58a8ae";
+    ctx.fillRect(0,0,sheet.width,sheet.height);
+    const scale = Math.pow(1/w, .72);
+    for (const offset of [-1,0,1]) {
+      if (offset >= x+w/2 || offset+1 <= x-w/2) continue;
+      ctx.setTransform(sheet.width/(7200*w),0,0,sheet.height/(3600*h),
+        sheet.width*(.5+(offset-x)/w),sheet.height*(.5-y/h));
+      paint(scale);
+    }
+    for (let i = 0; i < uv.count; i++) {
+      const u = original[2*i], v = original[2*i+1];
+      const wrap = w === 1 ? 0 : Math.round(x-u);
+      uv.setXY(i, .5+(u+wrap-x)/w, .5+(v-1+y)/h);
+    }
+    uv.needsUpdate = true;
+    texture.needsUpdate = true;
+  }
+  return { texture, update };
+}
+
+export async function createGlobe(places, onSelect, fallback) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "trip-globe-canvas";
+  canvas.tabIndex = 0;
+  canvas.setAttribute("aria-label", "三维旅行地球，拖动或用方向键旋转");
+  const [svg, { geometry, radius, elevation }] = await Promise.all([
+    fetch("./assets/travel-atlas.svg").then(response => {
+      if (!response.ok) throw new Error("Missing travel atlas");
+      return response.text();
+    }), terrain(),
+  ]);
+  const { texture, update } = atlasTexture(svg, elevation, geometry);
+  let renderer;
+  try {
+    renderer = await createTransparentRenderer(canvas);
+  } catch (error) {
+    texture.dispose();
+    geometry.dispose();
+    throw error;
+  }
+  const node = document.createElement("div");
+  node.className = "trip-atlas trip-globe";
+  node.append(canvas);
+  const scene = new Scene();
+  const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 12);
+  const material = new MeshStandardMaterial({ map: texture, roughness: 1 });
+  scene.add(new Mesh(geometry, material), new HemisphereLight("#fff9eb", "#b8d4eb", 2.28));
+  const sun = new DirectionalLight("#fff3dc", 1.14);
+  scene.add(sun);
+  const labels = document.createElement("div");
+  labels.className = "trip-globe-labels";
+  const groups = new Map();
+  const picker = document.createElement("dialog");
+  picker.className = "trip-nearby";
+  picker.setAttribute("aria-label", "选择附近地点");
+  picker.addEventListener("click", event => {
+    if (event.target === picker) picker.close();
+  });
+  node.append(picker);
+  function openPlace(place) {
+    const nearby = groups.get(place);
+    if (!nearby || nearby.length === 1) return onSelect(place);
+    const close = document.createElement("button");
+    close.textContent = "关闭";
+    close.onclick = () => picker.close();
+    const heading = document.createElement("header");
+    heading.append("附近地点 · " + nearby.length, close);
+    picker.replaceChildren(heading);
+    for (const item of nearby) {
+      const button = document.createElement("button");
+      button.textContent = item.name;
+      button.onclick = () => {
+        picker.close();
+        onSelect(item);
+      };
+      picker.append(button);
+    }
+    picker.showModal();
+    picker.scrollTop = 0;
+  }
+  const markers = places.map((place) => {
+    const pin = placePin(place, openPlace);
+    labels.append(pin);
+    return { place, pin, radius: radius(place), vector: position(place.latitude, place.longitude) };
+  });
+  node.append(labels);
+
+  const controls = document.createElement("div");
+  controls.className = "trip-map-controls";
+  function control(text, label, change) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", change);
+    controls.append(button);
+    return button;
+  }
+  const more = control("+", "放大地球", () => zoomBy(1.5));
+  const less = control("−", "缩小地球", () => zoomBy(1 / 1.5));
+  control("全图", "重置地球视角", () => {
+    center = { ...initialView };
+    zoom = 1;
+    schedule();
+  });
+  const key = document.createElement("span");
+  key.className = "trip-map-key";
+  key.textContent = places.length ? places.length + " 处已到访 · 拖动旋转" : "拖动旋转";
+  node.append(controls, key);
+
+  let center = { ...initialView };
+  let zoom = initialZoom;
+  let selected = null;
+  const pointers = new Map();
+  let frame = 0;
+  let width = 0;
+  let height = 0;
+  let disposed = false;
+  const projection = new Vector3();
+  const bounds = new ResizeObserver(schedule);
+  bounds.observe(node);
+
+  function schedule() {
+    if (!frame && !disposed) frame = requestAnimationFrame(draw);
+  }
+  function zoomBy(factor, anchor) {
+    const previous = zoom;
+    zoom = clamp(zoom * factor, 1, maxZoom);
+    if (anchor && zoom > previous) {
+      // Keep the point under the cursor in view as the globe expands.
+      const rect = canvas.getBoundingClientRect();
+      const scale = 2.44 * (1 / previous - 1 / zoom) / (Math.min(width, height) * rad);
+      turn((anchor.x - rect.left - width / 2) * scale / Math.max(.25, Math.cos(center.latitude * rad)),
+        (rect.top + height / 2 - anchor.y) * scale);
+    }
+    schedule();
+  }
+  function turn(x, y) {
+    center.longitude = (center.longitude + x) % 360;
+    center.latitude = Math.max(-87, Math.min(87, center.latitude + y));
+    schedule();
+  }
+
+  function draw() {
+    frame = 0;
+    const w = node.clientWidth;
+    const h = node.clientHeight;
+    if (!w || !h) return;
+    if (w !== width || h !== height) {
+      renderer.setSize(w, h, false);
+      width = w;
+      height = h;
+    }
+    const halfHeight = 1.22 * Math.max(1, h / w) / zoom;
+    camera.left = -halfHeight * w / h;
+    camera.right = -camera.left;
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
+    camera.updateProjectionMatrix();
+    const eye = position(center.latitude, center.longitude);
+    camera.position.copy(eye).multiplyScalar(4);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    sun.position.copy(new Vector3(-2, 3, 4).applyQuaternion(camera.quaternion));
+    update(center, zoom, w/h);
+    renderer.render(scene, camera);
+    more.disabled = zoom >= maxZoom;
+    less.disabled = zoom <= 1;
+
+    // Reserve space for controls and the curved top corners before laying out names.
+    const boxes = [];
+    const hits = [];
+    groups.clear();
+    const compact = w < 480;
+    const candidates = [...markers].sort((a, b) =>
+      Number(b.place === selected) - Number(a.place === selected) ||
+      b.place.visits.length - a.place.visits.length || b.vector.dot(eye) - a.vector.dot(eye));
+    for (const { place, vector, pin, radius } of candidates) {
+      projection.copy(vector).multiplyScalar(radius).project(camera);
+      const x = (projection.x + 1) * w / 2;
+      const y = (1 - projection.y) * h / 2;
+      const margin = y < 60 ? w * .12 : 16;
+      pin.hidden = vector.dot(eye) <= .12 || x < margin || x > w - margin || y < 18 ||
+        y > h - 16 || (y > h - 66 && (x < 165 || x > w - 158));
+      pin.setAttribute("aria-pressed", String(place === selected));
+      if (pin.hidden) continue;
+      const group = hits.find(hit => Math.hypot(x - hit.x, y - hit.y) < (zoom < 4 ? 40 : 28));
+      if (group) {
+        pin.hidden = true;
+        group.nearby.push(place);
+        continue;
+      }
+      const nearby = [place];
+      groups.set(place, nearby);
+      hits.push({ pin, place, x, y, nearby });
+    }
+    for (const { pin, place, x, y, nearby } of hits) {
+      const count = nearby.length;
+      pin.setAttribute("aria-label", count > 1 ? place.name + "附近，选择 " + count + " 个地点之一" : place.name);
+      pin.toggleAttribute("data-group", count > 1);
+      pin.style.left = x + "px";
+      pin.style.top = y + "px";
+      const extra = count > 1 ? " +" + (count - 1) : "";
+      const name = place.name + extra;
+      if (pin.firstChild.textContent !== name) pin.firstChild.textContent = name;
+      const half = name.length * 6.5 + 9;
+      const left = clamp(x, half + 6, w - half - 6);
+      pin.style.setProperty("--offset", (left - x) + "px");
+      const box = { left: left - half, right: left + half, top: y - 39, bottom: y + 12 };
+      const visible = box.top > 3 && boxes.length < (compact ? 4 : 9) &&
+        !boxes.some(b => box.left < b.right + 14 && box.right + 14 > b.left &&
+          box.top < b.bottom + 10 && box.bottom + 10 > b.top) &&
+        !hits.some(hit => hit.pin !== pin && hit.x > box.left - 9 && hit.x < box.right + 9 &&
+          hit.y > box.top - 9 && hit.y < y - 1);
+      pin.toggleAttribute("data-label", visible || place === selected);
+      if (visible || place === selected) boxes.push(box);
+    }
+  }
+
+  function separation() {
+    const [a, b] = pointers.values();
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+  }
+  // Listen on the container so gestures can start on a marker too.
+  let moved = false;
+  node.addEventListener("pointerdown", event => {
+    if (picker.open || event.button !== 0 || controls.contains(event.target) || pointers.size >= 2) return;
+    moved = pointers.size > 0;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    event.target.setPointerCapture(event.pointerId);
+  });
+  node.addEventListener("pointermove", event => {
+    const last = pointers.get(event.pointerId);
+    if (!last) return;
+    const dx = last.x - event.clientX, dy = event.clientY - last.y;
+    if (!moved && Math.hypot(dx, dy) < 4) return;
+    moved = true;
+    const distance = pointers.size === 2 ? separation() : 0;
+    last.x = event.clientX;
+    last.y = event.clientY;
+    if (distance) {
+      const [a, b] = pointers.values();
+      zoomBy(separation() / distance, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    } else {
+      const speed = 2.44 / (Math.min(width, height) * zoom * rad);
+      turn(dx * speed / Math.max(.25, Math.cos(center.latitude * rad)), dy * speed);
+    }
+  });
+  node.addEventListener("lostpointercapture", event => pointers.delete(event.pointerId));
+  node.addEventListener("click", event => {
+    if (!picker.open && moved && event.detail && !controls.contains(event.target)) event.stopPropagation();
+  }, true);
+  node.addEventListener("wheel", event => {
+    if (picker.open) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+    if ((delta > 0 && zoom <= 1) || (delta < 0 && zoom >= maxZoom)) return;
+    event.preventDefault();
+    zoomBy(Math.exp(-clamp(delta, -200, 200) * (event.ctrlKey ? .012 : .002)), event);
+  }, { passive: false });
+  canvas.addEventListener("keydown", (event) => {
+    if (["+", "=", "-"].includes(event.key)) {
+      event.preventDefault();
+      zoomBy(event.key === "-" ? 1 / 1.5 : 1.5);
+      return;
+    }
+    const step = 12 / zoom;
+    const direction = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    turn(...direction);
+  });
+  renderer.onDeviceLost = fallback;
+  canvas.addEventListener("webglcontextlost", fallback);
+
+  return {
+    node,
+    select(place) {
+      selected = place;
+      center = place ? { latitude: Math.max(-87, Math.min(87, place.latitude)), longitude: place.longitude } : { ...initialView };
+      zoom = place ? Math.max(zoom, 5) : initialZoom;
+      schedule();
+    },
+    dispose() {
+      disposed = true;
+      bounds.disconnect();
+      cancelAnimationFrame(frame);
+      canvas.removeEventListener("webglcontextlost", fallback);
+      texture.dispose();
+      material.dispose();
+      geometry.dispose();
+      renderer.dispose();
+    },
+  };
+}

@@ -1,31 +1,169 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-12",
   "period": "2026-12",
-  "dispatch": "《无限搜打撤》完成三世界内部回归，工作室目前把精力放在可玩的版本上。",
+  "dispatch": "三个原型都有了可以上手的版本。《无限搜打撤》可以从主神空间进入三个世界的首访区域，《广州一日》做出了划船送菜再返乡的样段，《西关货埠》可以从珠江全景走进街坊。",
   "projects": [
     {
       "title": "无限搜打撤",
-      "kind": "独立游戏",
+      "kind": "现案 · 独立游戏",
       "stage": 3,
-      "summary": "俯视角搜打撤原型。可从局外整备进入远征，带回物资并再次出发。",
-      "performance": "内部验证覆盖三个世界。外部试玩指标待积累。",
-      "updated": "2026-12"
+      "summary": "第三人称搜打撤。从主神空间整备出发，在不同世界调配有限的行动点，带回物资再出发。",
+      "performance": "地铁、林海和上城的首访区域已可内部试玩。余轨站台重制版已独立复测战斗与撤离路线。",
+      "updated": "2026-12",
+      "gallery": [
+        {
+          "text": "在余轨的站台上，玩家要同时看清巡兵的动作、脚下的危险范围和身后的退路。设计案用「轨边交战」定下镜头与光线，再把视线移向三个世界的探索路线。"
+        },
+        {
+          "src": "assets/projects/2d21777bbfccdcece27056fd10ff9677dc23d0194c25efe36a09dc465c05bafd.png",
+          "caption": "概念图｜余轨 · 轨边交战。巡兵抬手时，地面的红色扇形提示这一击会扫到哪里。"
+        },
+        {
+          "src": "assets/projects/ab4bfd57c37d85d1de76b41021c3cdbb796e415d61ba63282bb6a0053b99fb46.png",
+          "caption": "概念图｜余轨 · 地下分流站。两条股道在站台前分开，左边是医护车厢，右边是货车。"
+        },
+        {
+          "src": "assets/projects/87ea5f4556b081d5e3d103034857c88c8f86cbab8ea1478e19d94ed9c77b097e.png",
+          "caption": "概念图｜长冠 · 分水河谷。沿着树根下的水渠，可以看见分水闸和下游的渡船。"
+        },
+        {
+          "src": "assets/projects/f9d8143168f8e8868c32ec121e416b803c999d0c715b2af2c933e6c3379683fd.png",
+          "caption": "概念图｜昼界 · 夜诊与货运。诊所藏在平台下层，亮起的货运口在高处。"
+        },
+        {
+          "text": "下面三张取自 2026 年 12 月的 Godot 内部试玩版。沿着站台、木桥和高架平台走进三个世界，看同一个人物在不同地方怎样找路。"
+        },
+        {
+          "src": "assets/projects/120d0d4b6949472deaf0b1e48fac9f3decd55f6d2b1df2eb3ff4c4cbab0c9e11.png",
+          "caption": "实机截图｜余轨 · 折返站。列车停在右侧，沿着站台向前，巡兵正从前方经过。"
+        },
+        {
+          "src": "assets/projects/577c86cd2258a6f068b0fd0165082c444ba7561f85c017a304557f81c61d894b.png",
+          "caption": "实机截图｜长冠 · 老树渡。经过渡工的摊位，木桥一直伸到巨树下。"
+        },
+        {
+          "src": "assets/projects/7c9ce9add2d355e6cfb4a198f385b801a93a3610813447135406366f6038491e.png",
+          "caption": "实机截图｜昼界 · 上城。越过消防梯，沿护栏望向对面的货运平台。"
+        }
+      ]
+    },
+    {
+      "title": "广州一日",
+      "kind": "现案 · 第一人称生活模拟",
+      "stage": 3,
+      "summary": "约 1860 年的广州城西。从泮塘出船，沿旧十三行江岸划到城墙外，认蓝布幌靠埠交菜，也可以替铺主捎线回乡。",
+      "performance": "「城西行舟」样段已跑通去程、交菜和返程结算，已录制连续行舟实机。",
+      "updated": "2026-12",
+      "gallery": [
+        {
+          "src": "assets/projects/ef19c1385532b5ce6bbc8523fd0f994420af106f08348e561f00e8da4ab9cdd5.png",
+          "caption": "概念图｜西濠口望广州城墙。船头的菜筐和手里的桨，把视线引向城外的泊位。"
+        },
+        {
+          "src": "assets/projects/0beabe7f28711022d147416dfb2b54a2f46b45faa63e6d0cc3f2cef1552ab12b.png",
+          "caption": "概念图｜柜前托付。交完菜，铺主又递来一包要捎回乡的棉线。"
+        },
+        {
+          "src": "assets/projects/cb175298a266debc7590d9be697c9f5bd14bfa1221b89985afab944a01614d9e.png",
+          "caption": "概念图｜柜内等船。换到铺主一侧，看看熟悉的埠头和来交货的人。"
+        }
+      ]
+    },
+    {
+      "title": "西关货埠",
+      "kind": "现案 · 市井生活养成",
+      "stage": 3,
+      "summary": "从珠江上空看广州，再落到街上找差事。可逛书局、学手艺、种薄荷，也能在货埠选择检修或卸货。",
+      "performance": "四片街区可连续步行，有 11 处可到访地点。已复核步行路线和从学钟谱到修怀表的游玩流程。",
+      "updated": "2026-12",
+      "gallery": [
+        {
+          "src": "assets/projects/c5181217e0af55dc1e09f146f8f900c68ec85e0fd3c48de6186b8cbb19841269.png",
+          "caption": "概念图｜从沙面去西关货埠，先在城坊图上比较渡船和步行。"
+        },
+        {
+          "src": "assets/projects/e1f95c4ba11efa1652a43aaa7b13d7e52c1327262cdbc66213183a306c12790a.png",
+          "caption": "概念图｜码头上还剩一点行动力。跟师傅检修水泵，还是到隔壁卸货？"
+        }
+      ]
     },
     {
       "title": "gimho",
-      "kind": "原创世界",
+      "kind": "旧案 · 原创世界",
       "stage": 1,
-      "summary": "正在建立世界观，游戏形式待定。",
-      "performance": "已进入设定阶段。",
-      "updated": "2026-12"
+      "summary": "在约 1860 年的架空岭南，龙津沿水路供能，织机能留下手艺。一个人怎样开工、拜师或自立，会受到供能和维修的影响。",
+      "performance": "已写成技术、日常生活、行会和城坊设定，留下布店与供压阀的街坊场景样例。",
+      "updated": "2026-11",
+      "gallery": [
+        {
+          "src": "assets/projects/eabf9a52f5bfcf3d8c25805aa76402b80d7752d10f8e65fb64a62c8c2668696f.png",
+          "caption": "概念图｜河南运河住商街设想。河道、石阶和临水铺面把住家和生意连在一起。"
+        }
+      ]
+    },
+    {
+      "title": "飞檐：广州机潮",
+      "kind": "旧案 · 轻功动作游戏",
+      "stage": 3,
+      "summary": "在机化城寨里踏墙穿街。飞刃自动索敌，玩家负责走位、拾取、选择升级，并决定何时挑战头目。",
+      "performance": "Godot 原型已验证战斗、拾取、升级、头目与结算流程。",
+      "updated": "2026-10",
+      "gallery": [
+        {
+          "src": "assets/projects/86750af7c11268332db59514dfabbfd607e7d4e0983f81393e03544b2273c4ae.png",
+          "caption": "概念图｜岭南城寨。密集的街屋之间，屋顶、檐廊和窄巷都能成为通路。"
+        },
+        {
+          "src": "assets/projects/6859cb24aa6b0424932e0572392406579a7495bbf2127119464c530f9280469b.png",
+          "caption": "概念图｜沿墙越过街上的人群，寻找下一个落脚点。"
+        }
+      ]
+    },
+    {
+      "title": "猫咪划船",
+      "kind": "旧案 · 挂机经营",
+      "stage": 1,
+      "summary": "配好猫队和航线，让猫自动捕鱼、返航和售卖，再用收益培养猫咪、改船和扩建水边小店。",
+      "performance": "已有挂机经营方案和主画面概念图，猫咪搭配、离线结算和成长节奏待原型验证。",
+      "updated": "2026-10",
+      "gallery": [
+        {
+          "src": "assets/projects/07680354bdb406aa5e95c1445cb5703b8a9083eaf93afcee54de5ef45d4ad217.png",
+          "caption": "概念图｜猫队在船上分工捕鱼，岸边的小店接手鱼获。"
+        }
+      ]
+    },
+    {
+      "title": "慢剑",
+      "kind": "旧案 · 体感交互实验",
+      "stage": 3,
+      "summary": "从慢速体感对练起步，后续做成武侠角色的上半身动作同步演示，可单独驱动头和双手。",
+      "performance": "浏览器里已验证鼠标模拟和组合回放，头、身体和双手识别管线已处理测试画面。真人摄像头体验待复测。",
+      "updated": "2026-11",
+      "gallery": [
+        {
+          "src": "assets/projects/dfc4717b54ee0e2209a76ec6e7981cb00a7cbb5d54d30dc1c98de4312b7c7b32.png",
+          "caption": "概念图｜武侠庭院里的半身同步。镜头放在角色身后，方便观察头和双手的动作。"
+        }
+      ]
     },
     {
       "title": "岭南场景",
-      "kind": "美术实验",
+      "kind": "旧案 · 美术实验",
       "stage": 2,
       "summary": "测试岭南建筑模块在游戏引擎里的表现。",
       "performance": "两栋建筑样件已进引擎。",
-      "updated": "2026-10"
+      "updated": "2026-10",
+      "gallery": [
+        {
+          "src": "assets/projects/b4154363bc3b04ec6e5880ba70f5acfa6407ea48e2546f69ab619513e64f8aa5.png",
+          "caption": "概念图｜临街的两层酒楼，木窗、灰瓦与门前的灯。"
+        },
+        {
+          "src": "assets/projects/c4a75ee20414c42f574ee27b627bc0a10ac95351a6ec906fa660076c0229f49a.png",
+          "caption": "概念图｜三层骑楼。底层留出通行的廊道，上层用窗格和栏杆划分开间。"
+        }
+      ]
     }
   ],
   "finance": [
@@ -36,10 +174,26 @@
     {
       "period": "2026-08",
       "rows": [
-        { "category": "安全储备", "item": "应急资金", "status": "保留" },
-        { "category": "长期配置", "item": "长线储备", "status": "保留" },
-        { "category": "运营资金", "item": "日常与创作试验", "status": "使用中" },
-        { "category": "收入结构", "item": "被动收入", "status": "有进项" }
+        {
+          "category": "安全储备",
+          "item": "应急资金",
+          "status": "保留"
+        },
+        {
+          "category": "长期配置",
+          "item": "长线储备",
+          "status": "保留"
+        },
+        {
+          "category": "运营资金",
+          "item": "日常与创作试验",
+          "status": "使用中"
+        },
+        {
+          "category": "收入结构",
+          "item": "被动收入",
+          "status": "有进项"
+        }
       ]
     }
   ],
@@ -51,19 +205,1772 @@
     {
       "period": "2026-08",
       "rows": [
-        { "category": "居住", "item": "生活基础开销", "status": "分类记录" },
-        { "category": "餐饮", "item": "日常伙食", "status": "分类记录" },
-        { "category": "交通", "item": "日常与差旅交通", "status": "分类记录" },
-        { "category": "创作", "item": "项目试验与制作", "status": "分类记录" }
+        {
+          "category": "居住",
+          "item": "生活基础开销",
+          "status": "分类记录"
+        },
+        {
+          "category": "餐饮",
+          "item": "日常伙食",
+          "status": "分类记录"
+        },
+        {
+          "category": "交通",
+          "item": "日常与差旅交通",
+          "status": "分类记录"
+        },
+        {
+          "category": "创作",
+          "item": "项目试验与制作",
+          "status": "分类记录"
+        }
       ]
     }
   ],
   "trips": [
     {
       "period": "2026-11",
-      "region": "欧洲",
-      "status": "计划",
-      "note": "留过一份城市路线草案，实际到访情况待补记。"
+      "region": "巴黎、昂蒂布、尼斯",
+      "status": "已到访",
+      "note": "从巴士底广场的游行痕迹，到昂蒂布和尼斯的晴天。",
+      "events": [
+        {
+          "date": "2026-11",
+          "place": "巴黎",
+          "latitude": 48.86,
+          "longitude": 2.35,
+          "note": "看巴士底广场上的游行痕迹，寻找两部电影在城里的印记。"
+        },
+        {
+          "date": "2026-11",
+          "place": "昂蒂布",
+          "latitude": 43.58,
+          "longitude": 7.12,
+          "note": "在法国南部遇上晴天。"
+        },
+        {
+          "date": "2026-11",
+          "place": "尼斯",
+          "latitude": 43.7,
+          "longitude": 7.27,
+          "note": "遇上比想象中暖和的晴天。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "在巴黎看到了巴士底广场上游行留下的痕迹，也去找了两部喜欢的电影在城市里的印记。到了法国南部，昂蒂布和尼斯都碰上晴天，当时甚至觉得比深圳还暖。"
+        },
+        {
+          "src": "assets/trips/facc44e05a6d688333deecdf3ba61767999fdf98d8a7cc4d6214f494d2a9ed11.jpg",
+          "caption": "巴黎｜街角与教堂内景"
+        },
+        {
+          "src": "assets/trips/e2305541f9e9e63c63fd650ac6505ce38bc6b52d39641a886204ba214e1ea9cb.jpg",
+          "caption": "昂蒂布｜画里的海岸和眼前的老城"
+        },
+        {
+          "src": "assets/trips/ab5e5d93f435d0f70bbc7a19f60a0dfde874c5b80c4ec8e0122847f489acb327.jpg",
+          "caption": "尼斯｜沿海湾散步，直到日落"
+        }
+      ]
+    },
+    {
+      "period": "2026-11",
+      "region": "柏林",
+      "status": "已到访",
+      "note": "在巴比伦影院看《洛基恐怖秀》，也留下一组柏林秋景。",
+      "events": [
+        {
+          "date": "2026-11",
+          "place": "柏林",
+          "latitude": 52.52,
+          "longitude": 13.41,
+          "note": "在巴比伦影院看《洛基恐怖秀》，也逛了老国家美术馆。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "在巴比伦影院看《洛基恐怖秀》，才懂它为什么能火几十年。电影一放，影子卡司在台前演，观众接话吐槽，也有人带道具和扮装。每晚都由在场的人一起做出来。"
+        },
+        {
+          "text": "之后去了老国家美术馆，另留了两组柏林的秋景和街头照片。"
+        },
+        {
+          "src": "assets/trips/0c1a72ade72446c3359a04e39f592d7c74f19c2f523004994dedbcc76ca29e12.jpg",
+          "caption": "柏林｜巴比伦影院与《洛基恐怖秀》"
+        },
+        {
+          "src": "assets/trips/1ee95d2722dcb0985aa07a4e94ffd21611388ac781d5ac27ecd90c6bfbf264d3.jpg",
+          "caption": "柏林｜美术馆的秋色"
+        },
+        {
+          "src": "assets/trips/82d3f976c04b023781a60899303b60d68e9d7768f9c54c578aa0e9b94b2f023d.jpg",
+          "caption": "柏林｜街头的纪念物"
+        }
+      ]
+    },
+    {
+      "period": "2026-09",
+      "region": "印度尼西亚",
+      "status": "已到访",
+      "note": "雅加达的演唱会、巴厘岛的手作银戒，以及科莫多的巨蜥和粉色沙滩。",
+      "events": [
+        {
+          "date": "2026-09",
+          "place": "雅加达",
+          "latitude": -6.21,
+          "longitude": 106.85,
+          "note": "听 The Weeknd 的现场，记住了舞台和散场的人潮。"
+        },
+        {
+          "date": "2026-09",
+          "place": "巴厘岛",
+          "latitude": -8.41,
+          "longitude": 115.19,
+          "note": "做了一枚银戒。"
+        },
+        {
+          "date": "2026-10",
+          "place": "科莫多",
+          "latitude": -8.59,
+          "longitude": 119.49,
+          "note": "看到巨蜥、魔鬼鱼和粉色沙滩。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "The Weeknd 的现场和舞台都比预期好，离场也成了记忆里最难的一次。雅加达的木偶博物馆让我留意到巴达维亚时期留下的痕迹。"
+        },
+        {
+          "text": "在巴厘岛做了一枚满意的银戒。到科莫多看到巨蜥，也记下了水里的魔鬼鱼和粉色沙滩。"
+        },
+        {
+          "src": "assets/trips/750c3700bc541ccc6914babe222681355534757b9867bbbaf43429ba0459e42e.jpg",
+          "caption": "雅加达｜The Weeknd 演唱会的灯光和舞台"
+        },
+        {
+          "src": "assets/trips/e7d5ca5e5a9b02942b00084bc090fd234cf8312192b0c869a9d8413f686040cd.jpg",
+          "caption": "巴厘岛｜亲手做的银戒"
+        },
+        {
+          "src": "assets/trips/f4b3e192d5139e9f81fd087663e8d6c06891d4503f932b4a1080e9df9bdd49e3.jpg",
+          "caption": "科莫多｜岛上的巨蜥"
+        }
+      ]
+    },
+    {
+      "period": "2026-08",
+      "region": "东京",
+      "status": "已到访",
+      "note": "沿着《悠长假期》的河岸，找濑名住过的地方。",
+      "events": [
+        {
+          "date": "2026-08",
+          "place": "东京",
+          "latitude": 35.68,
+          "longitude": 139.76,
+          "note": "在河岸寻找《悠长假期》里濑名居住过的地方。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "到了《悠长假期》里濑名居所在的河边。河岸还认得出来，当年的痕迹已经很少。我拿现场拍的照片和几张剧照，试着把那个年轻钢琴家生活过的地方还原出来。"
+        },
+        {
+          "src": "assets/trips/e78687197f3cb896aeb91a6c5034bc2c233ba8d667e407eeafa678315050bded.jpg",
+          "caption": "东京｜《悠长假期》里的河岸与今天的街景"
+        }
+      ]
+    },
+    {
+      "period": "2026-03",
+      "region": "首尔",
+      "status": "已到访",
+      "note": "在弘大看街头表演，记下韩牛、酱蟹、米酒和咖啡。",
+      "events": [
+        {
+          "date": "2026-03",
+          "place": "首尔",
+          "latitude": 37.57,
+          "longitude": 126.98,
+          "note": "在弘大看街头表演，记下酱蟹和维也纳咖啡。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "弘大的街头表演是意外收获，还看到一个在韩的中国舞团。韩牛比印象里的和牛瘦一些，切得也厚。喝到浅烘豆配绵密奶盖的维也纳咖啡，酱蟹则让我想到没有酒味的醉生蟹。"
+        },
+        {
+          "src": "assets/trips/0a5c3f31cfd5cf9bcf536b251738c8094fab9aa11af536eb94e8fe239c5d85eb.jpg",
+          "caption": "首尔｜弘大街头和当地餐食"
+        }
+      ]
+    },
+    {
+      "period": "2026-02",
+      "region": "埃及",
+      "status": "已到访",
+      "note": "从博物馆、金字塔和神庙，到尼罗河落日和红海。",
+      "events": [
+        {
+          "date": "2026-02",
+          "place": "吉萨",
+          "latitude": 29.98,
+          "longitude": 31.13,
+          "note": "看大埃及博物馆和胡夫金字塔。"
+        },
+        {
+          "date": "2026-02",
+          "place": "卢克索",
+          "latitude": 25.69,
+          "longitude": 32.64,
+          "note": "走进卡纳克神庙和帝王谷。"
+        },
+        {
+          "date": "2026-02",
+          "place": "萨法加",
+          "latitude": 26.75,
+          "longitude": 33.94,
+          "note": "在红海边休息，看海岸与码头。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "在大埃及博物馆、胡夫金字塔和卡纳克神庙看王朝留下的东西，又在帝王谷想起它们的兴衰。"
+        },
+        {
+          "text": "尼罗河的落日和红海边的度假区像两段不同的旅程。到了红海边，一切都很熟悉舒服，也让我觉得自己仿佛和外面的埃及隔了一层。"
+        },
+        {
+          "src": "assets/trips/2cf2df6e50509ab5c15d325ae23b836d70ce7e3f33beacc8d467dc523dd3e83a.jpg",
+          "caption": "吉萨｜大埃及博物馆和金字塔"
+        },
+        {
+          "src": "assets/trips/6198c30ae625c1917027442b56a50d5faf86a39119e6e8e9c39ba3b4a3b260a2.jpg",
+          "caption": "卢克索｜尼罗河落日与夜幕下的神庙"
+        },
+        {
+          "src": "assets/trips/7c81b7aa7cf50ee524fe6c84faaf4e5aae82724bcadb06d4d76506e6c09878f2.jpg",
+          "caption": "萨法加｜红海岸边"
+        }
+      ]
+    },
+    {
+      "period": "2026-02",
+      "region": "阿布扎比",
+      "status": "已到访",
+      "note": "看清真寺和海边的卢浮宫，也见了许久没见的朋友。",
+      "events": [
+        {
+          "date": "2026-02",
+          "place": "阿布扎比",
+          "latitude": 24.45,
+          "longitude": 54.38,
+          "note": "看清真寺和卢浮宫，也见了许久没见的朋友。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "这趟遇到了我当时见过最美的清真寺。阿布扎比卢浮宫的选品也比预想有诚意。还见到很久没见的老朋友，成功化缘一顿饭。"
+        },
+        {
+          "src": "assets/trips/b9f43b5fb55041d23ebde48a1054d41fd6f5552c8c777ea7bb361f038c349f6a.jpg",
+          "caption": "阿布扎比｜清真寺与海上卢浮宫"
+        }
+      ]
+    },
+    {
+      "period": "2025-10",
+      "region": "大阪、京都",
+      "status": "已到访",
+      "note": "玩了环球影城万圣节，看大阪世博会，也逛了任天堂博物馆。",
+      "events": [
+        {
+          "date": "2025-10",
+          "place": "大阪",
+          "latitude": 34.69,
+          "longitude": 135.5,
+          "note": "逛环球影城万圣节和世博会夜场。"
+        },
+        {
+          "date": "2025-10",
+          "place": "宇治",
+          "latitude": 34.88,
+          "longitude": 135.8,
+          "note": "在任天堂博物馆看主机、花札和游戏场景的变化。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "环球影城的咚奇刚矿车、生化危机演出和恰克鬼屋各有设计上的惊喜。世博会夜场人流远超预期，最后看了大屋根、花火、无人机和让我印象最深的水幕投影。"
+        },
+        {
+          "text": "任天堂博物馆把花札、玩具、主机和外设放在一起，还有屏幕展示同一游戏场景在不同平台的演化。看到几面墙上摆着自己玩过的游戏，逛得比预想久。"
+        },
+        {
+          "src": "assets/trips/4afcdf746f39d59267c5cffa6b44edca7d6ffee96b2d956a959f71b2b3f979d0.jpg",
+          "caption": "大阪｜世博会夜场的灯光与投影"
+        },
+        {
+          "src": "assets/trips/b46bab20253edb1be8fa9a8426ca857eac05c2e692d18ad4492d7d07ce053266.jpg",
+          "caption": "宇治｜任天堂博物馆的游戏体验区"
+        }
+      ]
+    },
+    {
+      "period": "2025-09",
+      "region": "濑户内海",
+      "status": "已到访",
+      "note": "在直岛看光怎样落进建筑，到丰岛听水、风和心跳。",
+      "events": [
+        {
+          "date": "2025-09",
+          "place": "直岛",
+          "latitude": 34.46,
+          "longitude": 134.0,
+          "note": "在地中美术馆看光怎样进入建筑。"
+        },
+        {
+          "date": "2025-10",
+          "place": "丰岛",
+          "latitude": 34.48,
+          "longitude": 134.07,
+          "note": "去丰岛美术馆，也在心跳档案馆留下自己的心跳。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "地中美术馆里，莫奈画下变动的光，安藤忠雄让自然光在空间里慢慢走。詹姆斯·特瑞尔的作品像走进一块二维的蓝色，沃尔特·德·玛利亚的黑球和天窗则让我想起《2001太空漫游》。"
+        },
+        {
+          "text": "丰岛美术馆里，水珠沿地面汇拢，风吹过丝线。去了心跳档案馆，第一次听到自己的心跳，也把它留在了那里。"
+        },
+        {
+          "src": "assets/trips/7321a6877fe99e0cc93d609f5499bc2300f54c6c4551a89824a03b54d0f75eaa.jpg",
+          "caption": "直岛｜地中美术馆一带的光影"
+        },
+        {
+          "src": "assets/trips/83bc5f3d4250948152275fc900e76a14525f7e26d4b8f2a6df1b40d5472ce376.jpg",
+          "caption": "丰岛｜散落在岛上的艺术作品"
+        }
+      ]
+    },
+    {
+      "period": "2025-06",
+      "region": "熊野古道",
+      "status": "已到访",
+      "note": "走完中边路，记住了难爬的长坡和几位路上帮忙的人。",
+      "events": [
+        {
+          "date": "2025-06",
+          "place": "熊野古道 · 中边路",
+          "latitude": 33.84,
+          "longitude": 135.66,
+          "note": "走完中边路，记下长坡和几位路上帮忙的人。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "临时起意去走熊野古道，到了日本才买徒步背包。中边路的长坡比预想难，走到后段，已经顾不上看景，只能专心看脚下。"
+        },
+        {
+          "text": "第一段走到天黑，有人送我到附近小镇。一家小民宿刚好有空房，给我做了晚饭和早餐，出门还塞了饭团。走完时已经过了下班时间，工作人员还是帮我办好了纪念证明。"
+        },
+        {
+          "src": "assets/trips/125fa47692031dcdf0340ba7d43f2ec06118bfd590c223f319390ba1fd2e666e.jpg",
+          "caption": "熊野古道 · 中边路｜中边路的林间小径与饭团"
+        }
+      ]
+    },
+    {
+      "period": "2025-01",
+      "region": "北海道",
+      "status": "已到访",
+      "note": "第二次到北海道，最记得登别雪地里的露天温泉。",
+      "events": [
+        {
+          "date": "2025-01",
+          "place": "登别",
+          "latitude": 42.42,
+          "longitude": 141.11,
+          "note": "在雪地里泡露天温泉。"
+        },
+        {
+          "date": "2025-01",
+          "place": "札幌",
+          "latitude": 43.06,
+          "longitude": 141.35,
+          "note": "吃札幌味噌拉面、成吉思汗烤肉和汤咖喱。"
+        },
+        {
+          "date": "2025-01",
+          "place": "小樽",
+          "latitude": 43.19,
+          "longitude": 141.0,
+          "note": "去小樽码头，看雪后的街景。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "登别的泉水从雪地里冒出来，汇成一条小溪，泡露天温泉格外舒爽。这次也吃了札幌味噌拉面、成吉思汗烤肉和汤咖喱。临时去找热门餐厅，算是又领教了北海道对计划型旅客的偏爱。"
+        },
+        {
+          "src": "assets/trips/9b73d241e46d4411ac96ca1852f4d088834a1729bbdd9a90b3d75127001ddaa7.jpg",
+          "caption": "登别｜夜里的地狱谷与雪地温泉"
+        },
+        {
+          "src": "assets/trips/8c67b2be558ebdb9cedb85ad14c1f940c58ea707e0b62f1b6fd23c7fa4adf990.jpg",
+          "caption": "小樽｜雪后的运河与街道"
+        }
+      ]
+    },
+    {
+      "period": "2025-01",
+      "region": "东京",
+      "status": "已到访",
+      "note": "留下一组题为「V3.1 Release」的东京照片。",
+      "events": [
+        {
+          "date": "2025-01",
+          "place": "东京",
+          "latitude": 35.68,
+          "longitude": 139.76,
+          "note": "留下一组题为「V3.1 Release」的照片。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "这条朋友圈只写了「V3.1 Release」。照片里有东京的一顿饭、几道菜和一张合影。"
+        },
+        {
+          "src": "assets/trips/24025037774639ceffff93a3700325d132fecc3841c985cb8851fb31c9f321b1.jpg",
+          "caption": "东京｜一月的餐桌"
+        }
+      ]
+    },
+    {
+      "period": "2024-11",
+      "region": "香港 · my little airport",
+      "status": "已到访",
+      "note": "听了第一次 my little airport 现场，安可唱中大半愿望清单。",
+      "events": [
+        {
+          "date": "2024-11",
+          "place": "香港",
+          "latitude": 22.32,
+          "longitude": 114.17,
+          "note": "第一次听 my little airport 的现场。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "粉了这么多年，终于去听了 my little airport 的现场。尾场安可很长，刚好唱中了愿望清单里的大部分歌。现场果然也有不少人带了酒。"
+        },
+        {
+          "src": "assets/trips/9a48be0da78fd0797877b06b0e44a46333f10f14b4fe679e9089346cff7c1168.jpg",
+          "caption": "香港｜my little airport 尾场"
+        }
+      ]
+    },
+    {
+      "period": "2024-11",
+      "region": "香港 · 昂平",
+      "status": "已到访",
+      "note": "走了麦理浩径第四段的一部分，下山在西贡吃海鲜。",
+      "events": [
+        {
+          "date": "2024-11",
+          "place": "香港",
+          "latitude": 22.32,
+          "longitude": 114.17,
+          "note": "徒步走过麦理浩径第四段的一部分，下山到西贡吃海鲜。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "昂平营地这一段走起来刚好，景色值得专程去一趟。下山去西贡，听一位食客阿伯的建议，买了海鲜到店里加工。他还送了我们寄存在店里的红酒。"
+        },
+        {
+          "src": "assets/trips/e0a7c833bb0f308d915c4d48d14b3b3d7960a0dc27e2e8a26e3f34c57ea270c9.jpg",
+          "caption": "香港｜昂平营地与麦理浩径"
+        }
+      ]
+    },
+    {
+      "period": "2024-10",
+      "region": "立山室堂、京都",
+      "status": "已到访",
+      "note": "封山前登立山室堂，也去了雨天的琉璃光院。",
+      "events": [
+        {
+          "date": "2024-10",
+          "place": "立山室堂",
+          "latitude": 36.58,
+          "longitude": 137.6,
+          "note": "封山前浅走了一段一之越。"
+        },
+        {
+          "date": "2024-10",
+          "place": "京都",
+          "latitude": 35.01,
+          "longitude": 135.77,
+          "note": "留下一组雨天的琉璃光院照片。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "到立山时枫叶基本落光，浅走了一段一之越，景色还是超出预期。从高空缆车和室堂散步，到远处难度更高的山路，同一座山有好几种走法。另留了一组雨天的琉璃光院。"
+        },
+        {
+          "src": "assets/trips/bfafdf154363e74101785da6bf08d2d12da522a2b6552804ecc27a0ec6714817.jpg",
+          "caption": "立山室堂｜封山前的山路"
+        },
+        {
+          "src": "assets/trips/4278ad4713f261eadadc1254d4a1c032756a3341e6351501aab84d2f6728d2e9.jpg",
+          "caption": "京都｜雨天的琉璃光院"
+        }
+      ]
+    },
+    {
+      "period": "2024-09",
+      "region": "北京",
+      "status": "已到访",
+      "note": "在北京环球影城提前过了一次万圣节。",
+      "events": [
+        {
+          "date": "2024-09",
+          "place": "北京",
+          "latitude": 39.9,
+          "longitude": 116.41,
+          "note": "在北京环球影城提前过了一次万圣节。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "这一趟当作万圣节气氛预演，自己也变装当了回显眼包。朋友圈试发了现场的实况照片。"
+        },
+        {
+          "src": "assets/trips/8b44771e5e905decef5687f71d44678a5db7a9bcf603efce6b9a29a66754333c.jpg",
+          "caption": "北京｜环球影城的万圣节布景"
+        }
+      ]
+    },
+    {
+      "period": "2024-09",
+      "region": "飞驒高山、白川乡",
+      "status": "已到访",
+      "note": "逛了高山小镇和白川乡，也试了几种飞驒牛的吃法。",
+      "events": [
+        {
+          "date": "2024-09",
+          "place": "飞驒高山",
+          "latitude": 36.15,
+          "longitude": 137.25,
+          "note": "逛日枝神社，试了几种飞驒牛的吃法。"
+        },
+        {
+          "date": "2024-09",
+          "place": "白川乡",
+          "latitude": 36.26,
+          "longitude": 136.91,
+          "note": "看合掌屋，想等雪天再来一次。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "高山比预期好逛。在《你的名字》里认得的日枝神社走了走，也试了自己烤、做成牛肉寿司和煮寿喜烧。"
+        },
+        {
+          "text": "白川乡看得我想起了贵州山村，想等下雪时再看看合掌屋是什么样。"
+        },
+        {
+          "src": "assets/trips/1145ad468685024336362a8ad5c8ecc1aeb007b4f91acdd0b9ab75632f914537.jpg",
+          "caption": "飞驒高山｜老街和日枝神社"
+        },
+        {
+          "src": "assets/trips/892b5b94ab9c80a45dce3f8ffa80e90e0e0b9039ee4dbd075f8ad887ba66f6fd.jpg",
+          "caption": "白川乡｜田野里的合掌屋"
+        }
+      ]
+    },
+    {
+      "period": "2024-08",
+      "region": "安顺",
+      "status": "已到访",
+      "note": "丰水期去看黄果树、野瀑布和山上的石头村。",
+      "events": [
+        {
+          "date": "2024-08",
+          "place": "安顺",
+          "latitude": 26.25,
+          "longitude": 105.95,
+          "note": "看黄果树一带的瀑布、坝陵河大桥和石屋。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "人多时在陡坡塘看黄果树一带的水势，也去了滴水滩瀑布附近看坝陵河大桥。天印山原本想看草坡，到了才发现前几天涨水，把草坡变成了湖。"
+        },
+        {
+          "text": "梁高荡的石屋和山势让我想起马丘比丘。想走的几段野路因为装备不合适，留给下次。"
+        },
+        {
+          "src": "assets/trips/f458d83e45609108efc9f365dd3f9642cfed07a570d9c4dbc5f4fb7e8192f86e.jpg",
+          "caption": "安顺｜丰水期的山谷和水面"
+        }
+      ]
+    },
+    {
+      "period": "2024-07",
+      "region": "深圳",
+      "status": "已到访",
+      "note": "隔了九年再听现场的《歌剧魅影》。",
+      "events": [
+        {
+          "date": "2024-07",
+          "place": "深圳",
+          "latitude": 22.54,
+          "longitude": 114.06,
+          "note": "隔九年再听现场的《歌剧魅影》。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "上一次坐得远，这次在近处看，能注意到很多以前漏掉的表演细节。这一版克里斯汀很合我口味，魅影给我的感觉也和记忆里不同。"
+        },
+        {
+          "src": "assets/trips/ff19bdf37777575d8cb0ce1567ca52177b065d1ff53844faca16233dd756aef9.jpg",
+          "caption": "深圳｜《歌剧魅影》谢幕"
+        }
+      ]
+    },
+    {
+      "period": "2024-05",
+      "region": "内江",
+      "status": "已到访",
+      "note": "在资中看唐宋摩崖石刻，也找到一座隐蔽的天主教堂。",
+      "events": [
+        {
+          "date": "2024-05",
+          "place": "资中",
+          "latitude": 29.76,
+          "longitude": 104.85,
+          "note": "看摩崖石刻，找到一座不太起眼的天主教堂。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "五一去资中，意外避开了人潮。石刻、小动物和那座不太起眼的天主教堂都记下来了。吃得挺巴适，四川的辣度对我还是偏高。"
+        },
+        {
+          "src": "assets/trips/ca80beff2e23e078400f42fa87633292c15ff5e9880b907b87dc6d6b34f4ee9a.jpg",
+          "caption": "资中｜唐宋摩崖石刻"
+        }
+      ]
+    },
+    {
+      "period": "2024-04",
+      "region": "大阪、京都",
+      "status": "已到访",
+      "note": "白天看环球影城怎么做互动，转到京都寺院住一晚。",
+      "events": [
+        {
+          "date": "2024-04",
+          "place": "大阪",
+          "latitude": 34.69,
+          "longitude": 135.5,
+          "note": "在环球影城留意马里奥园区的收集和赛车互动。"
+        },
+        {
+          "date": "2024-04",
+          "place": "京都",
+          "latitude": 35.01,
+          "longitude": 135.77,
+          "note": "住了一晚智积院宿坊，遇到喜欢的樱花。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "马里奥园区的金币和收集细节很用心，赛车把投影和得分做进了游玩过程。鬼灭项目则让我更记得过山车本身的设计。"
+        },
+        {
+          "text": "在京都智积院的宿坊住了一晚，遇到这一趟最喜欢的樱花。早上听僧人诵经，联想到教堂礼拜时的唱诗。"
+        },
+        {
+          "src": "assets/trips/fbda8ad0a966445d9e8a1338babbb56bbb88f49539cf1511e42ce076bbffb777.jpg",
+          "caption": "大阪｜环球影城的游戏场景"
+        },
+        {
+          "src": "assets/trips/712d5f141d3ce1efc158c631c170d5b1f5f4943c1cb19b48f59c72710d63eadd.jpg",
+          "caption": "京都｜智积院的庭院与殿堂"
+        }
+      ]
+    },
+    {
+      "period": "2024-03",
+      "region": "佛山",
+      "status": "已到访",
+      "note": "在草莓音乐节听到好几组超出预想的现场。",
+      "events": [
+        {
+          "date": "2024-03",
+          "place": "佛山",
+          "latitude": 23.02,
+          "longitude": 113.12,
+          "note": "在草莓音乐节听到几组超出预想的现场。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "周柏豪现场出乎意料地稳，听得全是回忆。回春丹有流行、City Pop 和后摇混在一起的感觉，台风又让我想到 Queen。二手玫瑰很妖，到了凤凰传奇就成了全场大合唱。"
+        },
+        {
+          "src": "assets/trips/42543a86299905eb433ad530a559b3aec5f179c971f6637a4241d21e6091486b.jpg",
+          "caption": "佛山｜草莓音乐节现场"
+        }
+      ]
+    },
+    {
+      "period": "2024-02",
+      "region": "俄罗斯",
+      "status": "已到访",
+      "note": "在莫斯科过年，到北极圈看冰原、海雾和极光。",
+      "events": [
+        {
+          "date": "2024-02",
+          "place": "莫斯科",
+          "latitude": 55.76,
+          "longitude": 37.62,
+          "note": "过年时看莫斯科的建筑。"
+        },
+        {
+          "date": "2024-02",
+          "place": "摩尔曼斯克",
+          "latitude": 68.97,
+          "longitude": 33.08,
+          "note": "到北极圈体验低温，试着拍下极光。"
+        },
+        {
+          "date": "2024-02",
+          "place": "捷里别尔卡",
+          "latitude": 69.16,
+          "longitude": 35.14,
+          "note": "记住海面上的雾和那里的苦寒。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "莫斯科的建筑让我记住了苏联遗产的尺度。再往北，摩尔曼斯克的低温和捷里别尔卡海面上的雾，让我具体体会到什么叫苦寒。极光出现的时候，试着用相机和手机留下不同的样子。"
+        },
+        {
+          "text": "路上遇到不少主动帮忙的人，有人帮忙保管遗落的小包，也有人主动用中文拜年。旅行团的节奏和服务就没那么合拍，这一趟之后更想自己安排。"
+        },
+        {
+          "src": "assets/trips/a63992507277aa95e7f71d63485565eef4cbd45e3e1c00889345f044d6db5c78.jpg",
+          "caption": "莫斯科｜红场一带的雪景"
+        },
+        {
+          "src": "assets/trips/de9e85e82691370eb7d0ab80e7a74551116fc5479a6e2af5e11d841fc7893c6b.jpg",
+          "caption": "摩尔曼斯克｜极光下的雪地"
+        },
+        {
+          "src": "assets/trips/42250980a7542029dfe16d4185c34df9c7aff7ad8158606debd56369b4ac998c.jpg",
+          "caption": "捷里别尔卡｜北冰洋海面的雾与暮色"
+        }
+      ]
+    },
+    {
+      "period": "2023-10",
+      "region": "香港",
+      "status": "已到访",
+      "note": "一组以「Cyberpunk」为题的香港街景。",
+      "events": [
+        {
+          "date": "2023-10",
+          "place": "香港",
+          "latitude": 22.32,
+          "longitude": 114.17,
+          "note": "留下题为「Cyberpunk」的香港街景。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "照片里有密集的楼房、天色将暗时的海港，还有夜里的灯。朋友圈只给了它们一个词，Cyberpunk。"
+        },
+        {
+          "src": "assets/trips/f6b3ceb0f6893d652a2ec6663b51d50ae3a6393f408acaac766b1f8f40c776f2.jpg",
+          "caption": "香港｜海港日落与夜色"
+        }
+      ]
+    },
+    {
+      "period": "2023-08",
+      "region": "热海、东京、江之岛",
+      "status": "已到访",
+      "note": "踩着花火开场赶到热海沙滩，后来又去看了江之电。",
+      "events": [
+        {
+          "date": "2023-08",
+          "place": "热海",
+          "latitude": 35.1,
+          "longitude": 139.07,
+          "note": "刚好踩着开场赶到沙滩看花火。"
+        },
+        {
+          "date": "2023-08",
+          "place": "东京",
+          "latitude": 35.68,
+          "longitude": 139.76,
+          "note": "到赤羽和涩谷，找到了拍涩谷街口的视角。"
+        },
+        {
+          "date": "2023-08",
+          "place": "江之岛",
+          "latitude": 35.3,
+          "longitude": 139.48,
+          "note": "留下一组江之电照片。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "复杂的铁路规则把普通的一天变成极限特种兵，赶到热海沙滩时刚好看见花火升起。"
+        },
+        {
+          "text": "后来去了赤羽和涩谷，听到一段有趣的旧事，也找到了能拍涩谷街口的视角。最后留了一组江之电。"
+        },
+        {
+          "src": "assets/trips/83a7de40ffc2faac1dddca7d7274a80993f2f91804c351a3641f8f464f6b0aab.jpg",
+          "caption": "热海｜沙滩上空的花火"
+        },
+        {
+          "src": "assets/trips/2f4df08d67ab2453ad6160bf460ddcb8356a0ed7ad9e649c56de741b2f73961d.jpg",
+          "caption": "东京｜赤羽的庭院"
+        },
+        {
+          "src": "assets/trips/464cae215a7f82bc5739fcf11518b215fb2bca6713a11085b3f1c97c4da519bf.jpg",
+          "caption": "江之岛｜沿海的江之电"
+        }
+      ]
+    },
+    {
+      "period": "2023-07",
+      "region": "澳门 · 张学友演唱会",
+      "status": "已到访",
+      "note": "现场听到喜欢的《李香兰》。",
+      "events": [
+        {
+          "date": "2023-07",
+          "place": "澳门",
+          "latitude": 22.2,
+          "longitude": 113.55,
+          "note": "在张学友现场听到《李香兰》。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "平时在线上听惯了，听到现场还是觉得差很多。喜欢的《李香兰》又上了歌单，手机拍出的效果也让我认真动了换手机的念头。"
+        },
+        {
+          "src": "assets/trips/6e545744d016da0870da847f3f52f8fef964064ee7a382e4630ac91c9bd617d7.jpg",
+          "caption": "澳门｜张学友演唱会现场"
+        }
+      ]
+    },
+    {
+      "period": "2023-06",
+      "region": "长沙",
+      "status": "已到访",
+      "note": "逛了万家丽和文和友，最后被马王堆的展陈留住。",
+      "events": [
+        {
+          "date": "2023-06",
+          "place": "长沙",
+          "latitude": 28.23,
+          "longitude": 112.94,
+          "note": "逛万家丽、文和友和马王堆展陈。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "万家丽大到在同一层走对角线都要好一会儿。文和友到了凌晨还很挤，建筑本身比吃饭更有意思。"
+        },
+        {
+          "text": "湖南博物馆的马王堆藏品和解说都很精良。AR 导览的形式不复杂，但对应展品的视频做得好。"
+        },
+        {
+          "src": "assets/trips/a77a097a2ea8452baede8328ea4ceceeeec23fc09791c0d711669433d2aef622.jpg",
+          "caption": "长沙｜马王堆展陈"
+        }
+      ]
+    },
+    {
+      "period": "2023-06",
+      "region": "广州 · 龙舟",
+      "status": "已到访",
+      "note": "亲自划了一回龙舟，记下珠江水和村涌的关系。",
+      "events": [
+        {
+          "date": "2023-06",
+          "place": "广州",
+          "latitude": 23.13,
+          "longitude": 113.26,
+          "note": "划了一回龙舟，留意珠江和村涌的关系。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "鞭炮在耳边响，鱼跳进龙舟，雨水和江水把衣裤浸透。平时看到的是地图上的水道，划进去才感觉到这些涌怎样把不同的村和珠江连在一起。"
+        },
+        {
+          "src": "assets/trips/e37b5f523ff8edecb04095024a45dfbec2e7848a3ceec6fa8526aa96a1ea3da3.jpg",
+          "caption": "广州｜珠江上的龙舟"
+        }
+      ]
+    },
+    {
+      "period": "2023-04",
+      "region": "胡志明市、会安、岘港",
+      "status": "已到访",
+      "note": "在胡志明市吃法餐，到会安坐椰子船，在岘港遇到来阳台做客的猴子。",
+      "events": [
+        {
+          "date": "2023-04",
+          "place": "胡志明市",
+          "latitude": 10.78,
+          "longitude": 106.7,
+          "note": "体验当地的餐饮和艺术氛围。"
+        },
+        {
+          "date": "2023-05",
+          "place": "会安",
+          "latitude": 15.88,
+          "longitude": 108.34,
+          "note": "坐椰子船、骑摩托、做定制西服。"
+        },
+        {
+          "date": "2023-05",
+          "place": "岘港",
+          "latitude": 16.05,
+          "longitude": 108.2,
+          "note": "遇到来阳台做客的猴子。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "胡志明市的餐饮和艺术氛围比预期有意思。会安的椰子船摇出了过山车的失重感，也体验了骑摩托和做定制西服。"
+        },
+        {
+          "text": "到了岘港，最特别的是猴子会自己来阳台做客。它们不太怕人，见面也并不蛮横。"
+        },
+        {
+          "src": "assets/trips/1c2fabbe7c147a6f5a95cc5dca8dc5c050e7135f1799800800c5c5ca21ffbbac.jpg",
+          "caption": "胡志明市｜法餐厅里的一顿饭"
+        },
+        {
+          "src": "assets/trips/22a6a158b54ada1e57cbce8249776e89dfae839f2127fb0af0a91e3d82adef56.jpg",
+          "caption": "会安｜灯笼、夜市与过河的桥"
+        },
+        {
+          "src": "assets/trips/f3ec3937a4691ae96e9f7a57af885009b1b6822d11fff621432ac54ece483b57.jpg",
+          "caption": "岘港｜海湾和来阳台做客的猴子"
+        }
+      ]
+    },
+    {
+      "period": "2022-10",
+      "region": "汕尾",
+      "status": "已到访",
+      "note": "去了野沙滩和烂尾楼，体验比预想好。",
+      "events": [
+        {
+          "date": "2022-10",
+          "place": "汕尾",
+          "latitude": 22.79,
+          "longitude": 115.38,
+          "note": "去了野沙滩和烂尾楼。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "这一趟挑的都是不用花钱的地方。野沙滩和烂尾楼也能组成一次让人记住的汕尾旅行。"
+        },
+        {
+          "src": "assets/trips/2153dde51440a1fdee7c5e0797377432427a692138e27310de6ac86af2627de1.jpg",
+          "caption": "汕尾｜海边与空置的楼房"
+        }
+      ]
+    },
+    {
+      "period": "2022-08",
+      "region": "泉州",
+      "status": "已到访",
+      "note": "在泉州看到不同信仰在同一条街上留下的痕迹。",
+      "events": [
+        {
+          "date": "2022-08",
+          "place": "泉州",
+          "latitude": 24.87,
+          "longitude": 118.68,
+          "note": "在同一条街上看不同信仰留下的痕迹。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "教堂、清真寺、道观和佛寺在一条街上共存。走在旧港城里，看见几种不同信仰留下的痕迹，也会乐观地想，还有机会见到更多这样的融合。"
+        },
+        {
+          "src": "assets/trips/b95bf3b591ec0adba6aa4a9195f0d36d3828b23a60e386eb6c77004fb88800d0.jpg",
+          "caption": "泉州｜古城里的宗教建筑"
+        }
+      ]
+    },
+    {
+      "period": "2022-06",
+      "region": "澳门",
+      "status": "已到访",
+      "note": "一次围绕亚洲餐厅榜单的吃喝之旅。",
+      "events": [
+        {
+          "date": "2022-06",
+          "place": "澳门",
+          "latitude": 22.2,
+          "longitude": 113.55,
+          "note": "围绕亚洲餐厅榜单吃喝。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "翻回这一条，朋友圈只留了一句玩笑，说是去被 Asia’s 50 Best Restaurants「收税」。"
+        },
+        {
+          "src": "assets/trips/cbda1b6193fc3c6f73489cc7502cb7aca4c0ba389acfd0074001c9a8eda53942.jpg",
+          "caption": "澳门｜餐厅里的灯光与长廊"
+        }
+      ]
+    },
+    {
+      "period": "2022-05",
+      "region": "广州 · 万青现场",
+      "status": "已到访",
+      "note": "去听万青，记住歌词的后劲和乐手的即兴。",
+      "events": [
+        {
+          "date": "2022-05",
+          "place": "广州",
+          "latitude": 23.13,
+          "longitude": 113.26,
+          "note": "听万青现场，记住歌词和乐手的即兴。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "平凡日常写出来，后劲很大。小号、小提琴、贝斯和萨克斯像搭出了交响乐的结构，同时又各有自己的即兴和独奏。"
+        },
+        {
+          "src": "assets/trips/77848347ee2699f29ea9eea2bc8701ecde51c6772a217a17220d358525bb6ad7.jpg",
+          "caption": "广州｜万青现场"
+        }
+      ]
+    },
+    {
+      "period": "2022-05",
+      "region": "西安",
+      "status": "已到访",
+      "note": "记下碑林、兵马俑和长安十二时辰。",
+      "events": [
+        {
+          "date": "2022-05",
+          "place": "西安",
+          "latitude": 34.34,
+          "longitude": 108.94,
+          "note": "记下碑林、兵马俑和长安十二时辰。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "五一去西安，这条朋友圈只列了三个记下来的点，碑林、兵马俑和长安十二时辰。"
+        },
+        {
+          "src": "assets/trips/b34408f3df3ba5581fd467df93c70046d8c8eee5f50288b928e63254b3616e71.jpg",
+          "caption": "西安｜碑林与兵马俑"
+        }
+      ]
+    },
+    {
+      "period": "2022-01",
+      "region": "上海",
+      "status": "已到访",
+      "note": "旧建筑、徐冰、游戏现场和一场摇摆舞。",
+      "events": [
+        {
+          "date": "2022-01",
+          "place": "上海",
+          "latitude": 31.23,
+          "longitude": 121.47,
+          "note": "看旧建筑、徐冰和游戏现场，也记下了 Downtown Swing。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "上海几天的关键词很杂，有兴国宾馆一号楼和湖南别墅，有徐冰、游托邦游戏现场和 Downtown Swing，最后还有吃到的象山红美人橘子。"
+        },
+        {
+          "src": "assets/trips/72edfc62bf5a24a16873a4a7871e15040125d3c20ec5434c7c6c6a362cfc9554.jpg",
+          "caption": "上海｜街边的老建筑"
+        }
+      ]
+    },
+    {
+      "period": "2021-10",
+      "region": "广州 · 长隆",
+      "status": "已到访",
+      "note": "留下一组长隆万圣节变装照。",
+      "events": [
+        {
+          "date": "2021-10",
+          "place": "广州",
+          "latitude": 23.13,
+          "longitude": 113.26,
+          "note": "留下长隆万圣节变装照。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "这一年的长隆万圣节，朋友圈留的是「今年份的万圣变装」。"
+        },
+        {
+          "src": "assets/trips/14bda6f14d75d8be518c2edde708c81fe297a33b10cce0b85cb7b43734394e7a.jpg",
+          "caption": "广州｜长隆万圣节变装"
+        }
+      ]
+    },
+    {
+      "period": "2021-10",
+      "region": "三亚、万宁",
+      "status": "已到访",
+      "note": "在三亚听着脑内循环的《悠长假期》，到万宁下海。",
+      "events": [
+        {
+          "date": "2021-10",
+          "place": "三亚",
+          "latitude": 18.25,
+          "longitude": 109.51,
+          "note": "海岛天气让脑子里循环《悠长假期》。"
+        },
+        {
+          "date": "2021-10",
+          "place": "万宁",
+          "latitude": 18.8,
+          "longitude": 110.39,
+          "note": "下海游玩，留下一条「肥仔下海记」。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "三亚的海岛天气让脑子里一直循环《悠长假期》的原声。万宁那一条只写了五个字，肥仔下海记。"
+        },
+        {
+          "src": "assets/trips/1f3e16615e58368baddd2357c291532dc0e2d6beafc25ea5c6f86ee1203e31df.jpg",
+          "caption": "三亚｜亚龙湾的海面和浪花"
+        },
+        {
+          "src": "assets/trips/288b80c30fff41a20e418ddef9d235204ea29093c151ac341abca1d8e4102f48.jpg",
+          "caption": "万宁｜从空中看大洲岛"
+        }
+      ]
+    },
+    {
+      "period": "2021-05",
+      "region": "新疆",
+      "status": "已到访",
+      "note": "记下天山天池、湖泊和草原。",
+      "events": [
+        {
+          "date": "2021-05",
+          "place": "天山天池",
+          "latitude": 43.89,
+          "longitude": 88.12,
+          "note": "走过天池。"
+        },
+        {
+          "date": "2021-05",
+          "place": "赛里木湖",
+          "latitude": 44.6,
+          "longitude": 81.17,
+          "note": "把湖拍进了这次旅行的照片。"
+        },
+        {
+          "date": "2021-05",
+          "place": "特克斯",
+          "latitude": 43.22,
+          "longitude": 81.84,
+          "note": "拍下特克斯一带。"
+        },
+        {
+          "date": "2021-05",
+          "place": "那拉提",
+          "latitude": 43.33,
+          "longitude": 84.04,
+          "note": "拍下那拉提一带。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "那趟走过天池，也拍了赛里木湖、特克斯和那拉提一带。这组旅行照还顺带更新了我对自己体重的认知。"
+        },
+        {
+          "src": "assets/trips/5a5c7c727d2d68f2296a44e0221f564900f7e3120f02511e82f38bf389bdc752.jpg",
+          "caption": "天山天池｜雪山下的湖水"
+        },
+        {
+          "src": "assets/trips/9f3aa4594c3db5c15066e18d541a57dedb6296b064437c2cb26ffd02954d25fc.jpg",
+          "caption": "赛里木湖｜湖边的日落和远山"
+        },
+        {
+          "src": "assets/trips/034870d667ce6b6d8ccfb2e9d5a58fff50f0d46646acc5376693cc06e364513b.jpg",
+          "caption": "特克斯｜从空中看八卦城"
+        },
+        {
+          "src": "assets/trips/0ec658bed8c90248b2c3831b086d99e64f338fd8dab42aaa2ec81cb991baf147.jpg",
+          "caption": "那拉提｜草原尽头的雪山"
+        }
+      ]
+    },
+    {
+      "period": "2021-04",
+      "region": "张家界",
+      "status": "已到访",
+      "note": "给恐高做了一次现场练习，也遇到雨后的山。",
+      "events": [
+        {
+          "date": "2021-04",
+          "place": "张家界",
+          "latitude": 29.12,
+          "longitude": 110.48,
+          "note": "练习克服恐高，去看石柱和雨后的山。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "先记下了山居的体验，后来硬着头皮去看张家界的石柱，在照片里找那根让人想起《阿凡达》的柱子。雨过之后的山，原话是「空山新雨后」。"
+        },
+        {
+          "src": "assets/trips/0a2a75bb41862b146d39a10d33b4f347949f830381261c401c3149f37ac33fe1.jpg",
+          "caption": "张家界｜山居窗景"
+        },
+        {
+          "src": "assets/trips/347a8d20c8793261215db6d593fd946dd3fad2ea5105e7d3b9ef8b7861e42d22.jpg",
+          "caption": "张家界｜雨后的山峰"
+        }
+      ]
+    },
+    {
+      "period": "2019-10",
+      "region": "广州 · 长隆",
+      "status": "已到访",
+      "note": "万圣节走完鬼屋，发现街上更吓人。",
+      "events": [
+        {
+          "date": "2019-10",
+          "place": "广州",
+          "latitude": 23.13,
+          "longitude": 113.26,
+          "note": "在长隆过万圣节，鬼屋和游街都留下印象。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "刷完鬼屋，喝口冰阔落，发现游街的鬼比较凶猛。"
+        },
+        {
+          "src": "assets/trips/21ca33c7d38ae67294dbc914c0e555ac2d977e390f06958ce89dc9953cb20cac.jpg",
+          "caption": "广州｜长隆万圣节夜场"
+        }
+      ]
+    },
+    {
+      "period": "2019-10",
+      "region": "土耳其",
+      "status": "已到访",
+      "note": "看格雷梅的落日、卡帕多奇亚的地下城和伊斯坦布尔的海峡。",
+      "events": [
+        {
+          "date": "2019-10",
+          "place": "格雷梅",
+          "latitude": 38.64,
+          "longitude": 34.83,
+          "note": "看落日和卡帕多奇亚地貌。"
+        },
+        {
+          "date": "2019-10",
+          "place": "伊斯坦布尔",
+          "latitude": 41.01,
+          "longitude": 28.98,
+          "note": "站在博斯普鲁斯海峡旁，想起东方快车。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "格雷梅的落日和卡帕多奇亚的地貌留下了很深的印象，地下城和小镇的猫狗也记在了同一组照片里。到了伊斯坦布尔，就想起东方快车和阿加莎，站在分开亚欧两边的博斯普鲁斯海峡旁。"
+        },
+        {
+          "src": "assets/trips/74bab612e808f0f59b8d9038ad3142b8b51d392c01e8cc94ce8a9dc554de6eda.jpg",
+          "caption": "格雷梅｜卡帕多奇亚的山谷"
+        },
+        {
+          "src": "assets/trips/1de0b54f2c3266cc78eb8beef6b57f7ade221416b36fec77f2824464ddfbfbfe.jpg",
+          "caption": "伊斯坦布尔｜佩拉宫与博斯普鲁斯海峡"
+        }
+      ]
+    },
+    {
+      "period": "2019-03",
+      "region": "潮州",
+      "status": "已到访",
+      "note": "一趟由朋友带着吃吃喝喝的潮州之行。",
+      "events": [
+        {
+          "date": "2019-03",
+          "place": "潮州",
+          "latitude": 23.66,
+          "longitude": 116.62,
+          "note": "跟当地朋友吃喝，留下两张夜景照片。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "朋友圈原文是在回广州时写的，感谢当地朋友带着吃喝。还留了两张夜色里的照片。"
+        },
+        {
+          "src": "assets/trips/c169fc538f82a10e2a8537a4eb2ed0f3ebc7ae9fe3264d63ae879b0b5662cdc0.jpg",
+          "caption": "潮州｜水边夜色"
+        }
+      ]
+    },
+    {
+      "period": "2019-01",
+      "region": "东京、北海道",
+      "status": "已到访",
+      "note": "逛下北泽，到小樽看冬天像动画一样的天空。",
+      "events": [
+        {
+          "date": "2019-01",
+          "place": "东京",
+          "latitude": 35.68,
+          "longitude": 139.76,
+          "note": "逛下北泽古着，吃烤肉和盐烤白子。"
+        },
+        {
+          "date": "2019-01",
+          "place": "小樽",
+          "latitude": 43.19,
+          "longitude": 141.0,
+          "note": "在朝里一带看像动画一样的天空。"
+        },
+        {
+          "date": "2019-01",
+          "place": "洞爷湖",
+          "latitude": 42.6,
+          "longitude": 140.84,
+          "note": "继续到洞爷湖，记得北海道限定铁路便当。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "东京记住了下北泽古着、烤肉和盐烤白子。到了小樽，冷得起不来，旅行就变成了度假，朝里一带的天空倒像新海诚动画。后面还有洞爷湖和北海道限定铁路便当。"
+        },
+        {
+          "src": "assets/trips/128a608fa23f71b5c09d6c471917a089fbbedaffe6958b19a734d70a41de5b0d.jpg",
+          "caption": "东京｜下北泽的古着店"
+        },
+        {
+          "src": "assets/trips/cb6bf7d0caec7d214ff8e7c67290267d869a8cc92d1de86b7304e02684bea7d6.jpg",
+          "caption": "小樽｜朝里的雪与海"
+        },
+        {
+          "src": "assets/trips/ffb5a93f3493395982c8ccb1285a67af781361c45a643f20879bc6742d2ebd27.jpg",
+          "caption": "洞爷湖｜铁路便当和窗外的湖面"
+        }
+      ]
+    },
+    {
+      "period": "2019-01",
+      "region": "厦门",
+      "status": "已到访",
+      "note": "在鼓浪屿跨年。",
+      "events": [
+        {
+          "date": "2019-01",
+          "place": "厦门",
+          "latitude": 24.48,
+          "longitude": 118.09,
+          "note": "在鼓浪屿跨年。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "给新年留的一句是「直面自己，认真生活，全力拥抱美好」。"
+        },
+        {
+          "src": "assets/trips/f406af0c82a8e22222097fabbb34be57cdddf9d774406d49d2db47c3754644de.jpg",
+          "caption": "厦门｜鼓浪屿的海湾"
+        }
+      ]
+    },
+    {
+      "period": "2018-12",
+      "region": "杭州",
+      "status": "已到访",
+      "note": "在浙江美术馆留下一组雕塑照片。",
+      "events": [
+        {
+          "date": "2018-12",
+          "place": "杭州",
+          "latitude": 30.27,
+          "longitude": 120.16,
+          "note": "在浙江美术馆拍下一组人物雕塑。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "这条照片记录的标题只有「of Silence」。一组人物雕塑，光线很暗，每个姿态都隔着一点距离。"
+        },
+        {
+          "src": "assets/trips/732bb9cfe8de493ea0174919ddd1003ac40653f64a8330a07bad86d53c10e358.jpg",
+          "caption": "杭州｜浙江美术馆的人物雕塑"
+        }
+      ]
+    },
+    {
+      "period": "2018-07",
+      "region": "湖州",
+      "status": "已到访",
+      "note": "在百间楼看沿河民居的日景和夜景。",
+      "events": [
+        {
+          "date": "2018-07",
+          "place": "湖州",
+          "latitude": 30.87,
+          "longitude": 120.1,
+          "note": "在百间楼看水边民居的日景与夜景。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "同一组照片里，白天看到的是水边成排的白墙，晚上则是灯光倒在水里。"
+        },
+        {
+          "src": "assets/trips/02fb81edc76f7604f08105b0edc72f230b6b9d6fecc70d4c222ef54d937cee2d.jpg",
+          "caption": "湖州｜百间楼的白天和夜晚"
+        }
+      ]
+    },
+    {
+      "period": "2018-06",
+      "region": "岘港",
+      "status": "已到访",
+      "note": "在岘港吃饭、做按摩、躺沙滩。",
+      "events": [
+        {
+          "date": "2018-06",
+          "place": "岘港",
+          "latitude": 16.05,
+          "longitude": 108.2,
+          "note": "吃饭、按摩、晒太阳。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "安排得松松的。回头看这一条，记忆就是吃饭、按摩和晒太阳三件事。"
+        },
+        {
+          "src": "assets/trips/07bffc001a756fe63128d1a1c7cf5758cb02023bc976b391a2f5a19e187d6a26.jpg",
+          "caption": "岘港｜海滩与海边的餐厅"
+        }
+      ]
+    },
+    {
+      "period": "2018-04",
+      "region": "杭州 · 良渚",
+      "status": "已到访",
+      "note": "看良渚文化艺术中心里的晓书馆。",
+      "events": [
+        {
+          "date": "2018-04",
+          "place": "杭州",
+          "latitude": 30.27,
+          "longitude": 120.16,
+          "note": "在良渚走进安藤忠雄设计的晓书馆。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "又看了一处安藤忠雄的建筑。走进晓书馆，当时的感觉是像一个浓缩版的司马辽太郎纪念馆。"
+        },
+        {
+          "src": "assets/trips/90f109dc336c8527e11be18deb4d725ad0003c16fee4cfe4170f08b27239a870.jpg",
+          "caption": "杭州｜良渚文化艺术中心和晓书馆"
+        }
+      ]
+    },
+    {
+      "period": "2017-09",
+      "region": "法国、西班牙、意大利",
+      "status": "已到访",
+      "note": "从巴塞罗那的住宅、马赛的海港，到佛罗伦萨和巴黎的美术馆。",
+      "events": [
+        {
+          "date": "2017-09",
+          "place": "巴塞罗那",
+          "latitude": 41.39,
+          "longitude": 2.17,
+          "note": "看 Walden 7 和毕加索，随后去吃 tapas。"
+        },
+        {
+          "date": "2017-10",
+          "place": "马赛",
+          "latitude": 43.3,
+          "longitude": 5.37,
+          "note": "爬一小段山，回港口喂鸽子。"
+        },
+        {
+          "date": "2017-10",
+          "place": "佛罗伦萨",
+          "latitude": 43.77,
+          "longitude": 11.26,
+          "note": "逛乌菲齐，在街上找「艾吉奥第一视角」。"
+        },
+        {
+          "date": "2017-09",
+          "place": "巴黎",
+          "latitude": 48.86,
+          "longitude": 2.35,
+          "note": "看奥赛、卢浮宫和拉雪兹神父公墓。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "在巴塞罗那看了仍有人居住的 Walden 7，没预约，没能进去。看完毕加索后去吃 tapas，吧台旁有人主动来合影。马赛则慢下来，爬一小段山，回港口喂鸽子、发呆。"
+        },
+        {
+          "text": "到佛罗伦萨逛乌菲齐，在街上找「艾吉奥第一视角」。回巴黎看奥赛和卢浮宫，还记得拉雪兹神父公墓里王尔德墓上的唇印、皮雅芙的玫瑰和肖邦墓前的鲜花。"
+        },
+        {
+          "src": "assets/trips/596fdd7a5fdcb392db34fbe9ed2ac9aa1845901ab4ecc0210ef03c86ee4a92f4.jpg",
+          "caption": "巴黎｜餐桌上的巴黎"
+        },
+        {
+          "src": "assets/trips/6b01b79498e9cf161789ea49c1677e42a946b20a1328f126e5fade4c11db15a0.jpg",
+          "caption": "巴塞罗那｜Walden 7 的色彩与立面"
+        },
+        {
+          "src": "assets/trips/c56a5801e47c98e5f93857b50ce2b93163e28a66382b3089484e4036fc0f1841.jpg",
+          "caption": "马赛｜沿海的山路与傍晚的港口"
+        },
+        {
+          "src": "assets/trips/9e2cc3188cdbc52708259d34668c9580904c3bfa48461dd9e935dc03c28ad9ae.jpg",
+          "caption": "佛罗伦萨｜教堂、广场与阿尔诺河"
+        },
+        {
+          "src": "assets/trips/f9d025bdfec283cb6b3fdf02f83fd0e35cee0bd353bdccbd2b4c440737c7f22b.jpg",
+          "caption": "巴黎｜奥赛美术馆里的画"
+        }
+      ]
+    },
+    {
+      "period": "2017-07",
+      "region": "大阪、京都",
+      "status": "已到访",
+      "note": "环球影城、花见小路，以及安藤忠雄的建筑。",
+      "events": [
+        {
+          "date": "2017-07",
+          "place": "大阪",
+          "latitude": 34.69,
+          "longitude": 135.5,
+          "note": "看不同时间的哈利波特园区，也探访安藤忠雄的建筑。"
+        },
+        {
+          "date": "2017-07",
+          "place": "京都",
+          "latitude": 35.01,
+          "longitude": 135.77,
+          "note": "在花见小路遇到一群独自旅行的人。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "环球影城里，白天和夜晚的哈利波特园区像两个地方，禁忌之旅尤其超出预期。不懂日语，几场演出的本地笑点是一个不落全错过。"
+        },
+        {
+          "text": "后来在京都的花见小路碰见一群独自旅行的人，也去了光之教堂和司马辽太郎纪念馆。"
+        },
+        {
+          "src": "assets/trips/75c7b918b83948871f8b6d0778484ef2a678fb8347023ba5dc0639e602f65fe8.jpg",
+          "caption": "大阪｜环球影城里的白天与夜晚"
+        },
+        {
+          "src": "assets/trips/fa2a463af7972c804c78883187196b6f0a77d8716e80ee2317df65cecdac2fe6.jpg",
+          "caption": "京都｜傍晚的街市与河岸"
+        }
+      ]
+    },
+    {
+      "period": "2017-02",
+      "region": "香港 · 伊藤润二展",
+      "status": "已到访",
+      "note": "去看伊藤润二展，也吃了烧鹅濑粉和加酸菜的拉面。",
+      "events": [
+        {
+          "date": "2017-02",
+          "place": "香港",
+          "latitude": 22.32,
+          "longitude": 114.17,
+          "note": "去看伊藤润二展。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "有几篇自己觉得有意思的短篇没在展览里看到解析。吃饭时记住了烧鹅腿濑粉，还有第一次遇见的酸菜拉面。"
+        },
+        {
+          "src": "assets/trips/49f48c7936fa33197863574b9f8fbf46535e69eea1de0ceb5281473ec6a41a64.jpg",
+          "caption": "香港｜看展之后的烧鹅濑粉与拉面"
+        }
+      ]
+    },
+    {
+      "period": "2016-11",
+      "region": "澳门",
+      "status": "已到访",
+      "note": "体验了澳门旅游学院的教学餐厅。",
+      "events": [
+        {
+          "date": "2016-11",
+          "place": "澳门",
+          "latitude": 22.2,
+          "longitude": 113.55,
+          "note": "体验了澳门旅游学院的教学餐厅。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "服务印象很好，味道的亮点主要在甜品和调味汁，就这样记了一笔。"
+        },
+        {
+          "src": "assets/trips/21e84a3ac34f75455ac3f2495d98247a831c2ec1a8c31a0f4a67b0748d30d3a8.jpg",
+          "caption": "澳门｜旅游学院教学餐厅"
+        }
+      ]
+    },
+    {
+      "period": "2015-12",
+      "region": "日本",
+      "status": "已到访",
+      "note": "第一次见雪，也去看了箱根、关西和东京的建筑与动画场景。",
+      "events": [
+        {
+          "date": "2015-12",
+          "place": "神户",
+          "latitude": 34.69,
+          "longitude": 135.2,
+          "note": "在六甲山第一次见雪。"
+        },
+        {
+          "date": "2015-12",
+          "place": "姬路",
+          "latitude": 34.82,
+          "longitude": 134.69,
+          "note": "遇到闭馆和整修，留着改日再去。"
+        },
+        {
+          "date": "2015-12",
+          "place": "箱根",
+          "latitude": 35.23,
+          "longitude": 139.1,
+          "note": "坐了箱根海盗船。"
+        },
+        {
+          "date": "2015-12",
+          "place": "奈良",
+          "latitude": 34.69,
+          "longitude": 135.8,
+          "note": "看奈良的鹿。"
+        },
+        {
+          "date": "2015-12",
+          "place": "京都",
+          "latitude": 35.01,
+          "longitude": 135.77,
+          "note": "从不同角度看金阁寺。"
+        },
+        {
+          "date": "2016-01",
+          "place": "镰仓",
+          "latitude": 35.32,
+          "longitude": 139.55,
+          "note": "骑车逛镰仓。"
+        },
+        {
+          "date": "2016-01",
+          "place": "江之岛",
+          "latitude": 35.3,
+          "longitude": 139.48,
+          "note": "在同一趟骑行去江之岛。"
+        },
+        {
+          "date": "2015-12",
+          "place": "东京",
+          "latitude": 35.68,
+          "longitude": 139.76,
+          "note": "看教堂和表参道 Hills，也在吉卜力美术馆看原稿和分镜。"
+        }
+      ],
+      "detail": [
+        {
+          "text": "在六甲山第一次见雪，兴奋到忘记自己并不擅长着陆。去姬路则连遇闭馆和整修，留着改日再战。还记得箱根的海盗船、奈良的鹿，以及从不同角度看起来完全不同的金阁寺。"
+        },
+        {
+          "text": "在镰仓和江之岛骑了一天车。到东京看了丹下健三的教堂和安藤忠雄的表参道 Hills，最后在吉卜力美术馆舍不得离开原稿和分镜。"
+        },
+        {
+          "src": "assets/trips/8e6e812bfe26d55daa74e1abf2334a64bc497ec4b94a5f6dddc478ba66702747.jpg",
+          "caption": "东京｜筑地的寿司"
+        },
+        {
+          "src": "assets/trips/8742e69ff8a84d05c004ad7d927169328650e9d9e98e45a40b75dc96de61f94e.jpg",
+          "caption": "箱根｜海盗船上望向湖面"
+        },
+        {
+          "src": "assets/trips/dee79d9c607f760d26bfb3171d37c6d14108f350ede94ccbe63a4dd42adcdf3f.jpg",
+          "caption": "神户｜六甲山初雪"
+        },
+        {
+          "src": "assets/trips/b6a85bef07d2b2888e6a28722025ed2429e827911fb5faf805c54f6ff85d1f37.jpg",
+          "caption": "姬路｜城墙与护城河"
+        },
+        {
+          "src": "assets/trips/8a1fc57f574b765d0520b25b24dfb0d1cf13aa0fe69882923df8cc8e15d0720c.jpg",
+          "caption": "奈良｜靠近镜头的鹿"
+        },
+        {
+          "src": "assets/trips/b1dbe53c900eefe9e35375e1fc42d711eaed9379eacbfabe93944d3d8c8052b5.jpg",
+          "caption": "京都｜从两个角度看金阁寺"
+        },
+        {
+          "src": "assets/trips/0f08db2beb248b461e528d8ba0d14681ad09e83f55ebe8cc28bcd54dfa659849.jpg",
+          "caption": "镰仓｜停在海边的自行车"
+        },
+        {
+          "src": "assets/trips/3f05d5b326f5058da566953ebbde238044f63c2dba0a97cd1f4602e13849cfbc.jpg",
+          "caption": "江之岛｜路上遇见的猫"
+        },
+        {
+          "src": "assets/trips/c0e3f65ec2a5f2ef70d1f0a764128cc83d323e589ab7f405ea184c55e8ad3881.jpg",
+          "caption": "东京｜圣玛利亚大教堂的内外"
+        }
+      ]
     }
   ]
 }

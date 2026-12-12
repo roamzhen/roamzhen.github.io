@@ -1,22 +1,23 @@
 import { downloadModel } from "./model.js";
+import { travelMap, visitedPlaces } from "./travel-map.js";
 
 const routes = {
   now: { title: "工作室", icon: "home" },
   works: {
-    title: "项目看板", icon: "projects", intro: "在做的作品、当前阶段和已经验证的结果。",
-    panel: "在册项目", action: "翻看项目签", scene: "下午的光照在图纸看板和岭南建筑样件上。",
+    title: "项目看板", icon: "projects", intro: "查看进行中的现案，或翻阅旧案存档。",
+    panel: "在册项目", action: "翻看项目签", scene: "绿藤垂在项目板旁，板上钉着电车、帆船和岭南小院的画稿。",
   },
   books: {
     title: "财务账簿", icon: "books", intro: "按月翻阅公开的资金与收入结构。",
-    panel: "月度账页", action: "翻开账页", scene: "绿罩台灯旁，一本线装账簿摊在木桌上。",
+    panel: "月度账页", action: "翻开账页", scene: "绿罩台灯和金桔盆栽之间，摊着一本红书签账簿。",
   },
   spend: {
     title: "开销抽屉", icon: "spend", intro: "生活与创作开销，按月收在这一格。",
-    panel: "收据夹", action: "看看收据", scene: "暮色里的木抽屉半开着，里面是夹好的各类票据。",
+    panel: "收据夹", action: "看看收据", scene: "绿柜的抽屉里分放着信封和用红绳扎好的票据。",
   },
   trips: {
-    title: "旅行地图", icon: "trips", intro: "去过的地方和还在计划里的行程。",
-    panel: "旅途明信片", action: "翻看明信片", scene: "旧地图、明信片和旅行箱放在同一扇窗里。",
+    title: "旅行地图", icon: "trips", intro: "拖动旋转，滚轮或双指缩放。点地名翻看旅途记录。",
+    panel: "到访记录", action: "查看旅途",
   },
 };
 const stages = ["设定", "样件", "内部可玩", "公开试玩"];
@@ -28,10 +29,10 @@ const windowNav = document.querySelector("#window-nav");
 const windowAction = document.querySelector("#window-action");
 const panelTitle = document.querySelector("#panel-title");
 const periodSelection = new Map();
-let activeProject = 0;
-let tripFilter = "全部";
+const projectSelection = new Map();
 let data;
 let dataState = "loading";
+let activeTravelMap;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -60,13 +61,41 @@ function currentRoute() {
   return Object.hasOwn(routes, fragment) ? fragment : "now";
 }
 
+const visitedRooms = new Set();
+try {
+  for (const id of (localStorage.getItem("roam-windows") || "").split(",")) {
+    if (routes[id]?.panel) visitedRooms.add(id);
+  }
+} catch { /* Session-only stamps when local storage is unavailable. */ }
+
+function stampWindows(id) {
+  if (data && routes[id].panel && !visitedRooms.has(id)) {
+    visitedRooms.add(id);
+    try { localStorage.setItem("roam-windows", [...visitedRooms].join(",")); } catch {}
+  }
+  const cards = document.querySelectorAll(".overview-card");
+  for (const card of cards) {
+    card.querySelector(".window-stamp").hidden = !visitedRooms.has(card.dataset.route);
+  }
+  document.querySelector("#stamp-total").textContent = cards.length
+    ? "已探访 " + visitedRooms.size + " / " + cards.length : "";
+}
+
 function overviewCard(id, label, value) {
   const card = element("a", "overview-card");
   card.href = "#" + id;
   card.dataset.route = id;
   const title = element("span", "card-label");
   title.append(icon(routes[id].icon), label);
-  card.append(title, element("strong", "", value), icon("arrow"));
+  const art = element("img");
+  art.alt = "";
+  art.sizes = "(max-width: 580px) 46vw, (max-width: 1424px) 23vw, 320px";
+  art.srcset = `./assets/window-${id}-720.webp 720w, ./assets/window-${id}-1440.webp 1440w`;
+  art.src = "./assets/window-" + id + "-720.webp";
+  art.loading = "lazy";
+  const stamp = element("span", "window-stamp");
+  stamp.append(icon(routes[id].icon), "已访");
+  card.append(art, stamp, title, element("strong", "", value), icon("arrow"));
   return card;
 }
 
@@ -76,11 +105,16 @@ function renderOverview() {
   document.querySelector("#overview-asof").textContent = "更新于 " + data.updated;
   const tripCount = data.trips.filter((trip) => trip.status === "已到访").length;
   const hasTripPlan = data.trips.some((trip) => trip.status === "计划");
+  const inProgress = data.projects.filter((project) => project.kind.startsWith("现案 · ")).length;
+  function latest(reports, fallback) {
+    const report = reports.filter(item => item.rows.length).sort((a,b) => b.period.localeCompare(a.period))[0];
+    return report ? Number(report.period.slice(5)) + " 月 · " + report.rows.length + " 类" : fallback;
+  }
   document.querySelector("#overview-cards").replaceChildren(
-    overviewCard("works", "项目", data.projects.length + " 个在册"),
-    overviewCard("books", "财务", "资金结构"),
-    overviewCard("spend", "开销", "支出分类"),
-    overviewCard("trips", "旅途", tripCount ? tripCount + " 条到访记录" : hasTripPlan ? "行程草案" : "待记录"),
+    overviewCard("works", "项目看板", inProgress ? inProgress + " 个进行中" : data.projects.length + " 个在册"),
+    overviewCard("books", "财务账簿", latest(data.finance, "资金结构")),
+    overviewCard("spend", "开销抽屉", latest(data.expenses, "支出分类")),
+    overviewCard("trips", "旅行地图", tripCount ? tripCount + " 篇手记" : hasTripPlan ? "行程草案" : "待记录"),
   );
 }
 
@@ -91,47 +125,298 @@ function selectTag(label, activate) {
   return button;
 }
 
-function projectCard(project) {
+function projectCard(project, archived = false) {
   const card = element("article", "project-paper");
   const top = element("div", "paper-heading");
-  top.append(element("h3", "", project.title), element("span", "paper-badge", project.kind));
-  const steps = element("ol", "project-steps");
-  steps.setAttribute("aria-label", "项目阶段");
-  stages.forEach((stage, index) => {
-    const step = element("li", index < project.stage ? "reached" : "", stage);
-    if (index === project.stage - 1) step.setAttribute("aria-current", "step");
-    steps.append(step);
-  });
+  const badge = element("span", "paper-badge", project.kind.replace(/^(现案|旧案) · /, ""));
+  const date = element("p", "paper-date", (archived ? "最后记录于 " : "更新于 ") + chineseMonth(project.updated));
+  if (archived) top.append(date, badge);
+  else top.append(element("h4", "", project.title), badge);
+  card.append(top);
+  if (!archived) card.append(date);
+  card.append(element("p", "project-summary", project.summary));
+  if (archived) {
+    card.append(element("p", "project-archive-stage", "存案时阶段 · " + stages[project.stage - 1]));
+  } else {
+    const steps = element("ol", "project-steps");
+    steps.setAttribute("aria-label", "项目阶段");
+    stages.forEach((stage, index) => {
+      const step = element("li", index < project.stage ? "reached" : "", stage);
+      if (index === project.stage - 1) step.setAttribute("aria-current", "step");
+      steps.append(step);
+    });
+    card.append(steps);
+  }
   const result = element("div", "project-result");
-  result.append(element("h4", "", "已验证的结果"), element("p", "", project.performance));
-  card.append(top, element("p", "paper-date", "更新于 " + chineseMonth(project.updated)),
-    element("p", "project-summary", project.summary), steps, result);
+  result.append(element(archived ? "h4" : "h5", "", "已验证的结果"), element("p", "", project.performance));
+  if (archived) card.append(result);
+  const count = project.gallery?.filter(block => block.src).length;
+  const read = selectTag("阅读项目档案" + (count ? " · " + count + " 张配图" : "") + "　→", () => openReader(project));
+  read.classList.add("reader-open");
+  card.append(read);
   return card;
 }
 
-function projectBoard() {
-  if (!data.projects.length) {
-    archiveBody.replaceChildren(element("p", "empty", "看板上暂时没有公开项目。"));
-    return;
+function photosForPlace(trip, event) {
+  const photos = (trip.detail || []).filter(block => block.src);
+  if (!event) return photos;
+  return photos.filter(photo => {
+    const separator = photo.caption.indexOf("｜");
+    if (separator < 0) return trip.events?.length === 1;
+    return photo.caption.slice(0, separator).trim() === event.place;
+  });
+}
+
+function openReader(entry, isTrip = false, selectedEvent = null) {
+  const list = isTrip ? data.trips.filter(t => t.status === entry.status) :
+    data.projects.filter(p => p.kind.split(" · ")[0] === entry.kind.split(" · ")[0]);
+  let index = list.indexOf(entry);
+  const dialog = element("dialog", "archive-reader");
+  dialog.dataset.type = isTrip ? "trip" : "project";
+  dialog.setAttribute("aria-labelledby", "reader-title");
+  const bar = element("header", "reader-bar");
+  const back = selectTag(isTrip ? "返回地图" : "返回看板", () => dialog.close());
+  const size = selectTag("大字", () => {
+    size.setAttribute("aria-pressed", String(dialog.classList.toggle("large-type")));
+  });
+  size.setAttribute("aria-pressed", "false");
+  const number = element("span");
+  bar.append(back, number, size);
+  const page = element("article", "reader-page");
+  const footer = element("footer", "reader-footer");
+  const previous = selectTag("", () => show(index - 1));
+  const next = selectTag("", () => show(index + 1));
+  footer.append(previous, next);
+  footer.hidden = list.length < 2;
+  dialog.append(bar, page, footer);
+
+  function show(i, wholeTrip = false) {
+    index = i;
+    const item = list[i];
+    const active = isTrip && !wholeTrip && item.events?.length > 1 && item.events.includes(selectedEvent)
+      ? selectedEvent : null;
+    const title = isTrip ? (active?.place ?? item.region) : item.title;
+    const heading = element("h2", "", title);
+    heading.id = "reader-title";
+    heading.tabIndex = -1;
+    const date = chineseMonth(isTrip ? (active?.date ?? item.period) : item.updated);
+    const type = isTrip ? "旅行手记" : item.kind;
+    number.textContent = (isTrip ? "旅途" : "项目") + "  " + (i + 1) + " / " + list.length;
+    page.replaceChildren(element("p", "reader-meta", type + "　／　" + date), heading);
+    const blocks = active ? photosForPlace(item, active) : (isTrip ? item.detail : item.gallery) || [];
+    if (isTrip) {
+      const visits = item.events || [];
+      if (visits.length) {
+        const route = element("details", "reader-route");
+        const stops = [...new Set(visits.map(event => event.place))];
+        const label = stops.join(" · ");
+        route.append(element("summary", "", label + "　／　" + visits.length + " 条足迹"));
+        const timeline = element("ol");
+        for (const event of visits) {
+          const stop = element("li");
+          if (event === active) stop.setAttribute("aria-current", "location");
+          stop.append(element("strong", "", event.place + " · " + event.date), element("p", "", event.note));
+          timeline.append(stop);
+        }
+        route.append(timeline);
+        page.append(route);
+      }
+      if (active) {
+        page.append(element("p", "", active.note));
+      } else if (!blocks.some(b => b.text)) page.append(element("p", "", item.note));
+    } else {
+      page.append(element("p", "", item.summary));
+      const result = element("section", "reader-result");
+      result.append(element("h3", "", stages[item.stage - 1] + " · 已验证的结果"), element("p", "", item.performance));
+      page.append(result);
+    }
+    const photos = blocks.filter(block => block.src);
+    for (const block of blocks) {
+      if ("text" in block) {
+        page.append(element("p", "", block.text));
+        continue;
+      }
+      const figure = element("figure");
+      const button = element("button", "reader-image");
+      button.type = "button";
+      const image = element("img");
+      image.alt = block.caption || title;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = "./" + block.src;
+      image.addEventListener("error", () => {
+        button.disabled = true;
+        button.textContent = "图片暂时无法加载";
+      });
+      button.setAttribute("aria-label", "放大查看 · " + image.alt);
+      button.append(image);
+      button.onclick = () => openGallery(title, photos, photos.indexOf(block));
+      figure.append(button, element("figcaption", "", block.caption || title));
+      page.append(figure);
+    }
+    if (active) {
+      page.append(selectTag("阅读全文 · " + item.region, () => show(i, true)));
+    }
+    previous.disabled = i === 0;
+    next.disabled = i === list.length - 1;
+    previous.textContent = previous.disabled ? "已是首篇" : "← " + (list[i-1].region || list[i-1].title);
+    next.textContent = next.disabled ? "已是末篇" : (list[i+1].region || list[i+1].title) + " →";
+    dialog.scrollTop = 0;
+    heading.focus({ preventScroll: true });
   }
-  const meta = element("p", "panel-meta", data.projects.length + " 个在册 · " +
-    data.projects.filter((project) => project.stage >= 3).length + " 个已达到内部可玩");
+  document.body.append(dialog);
+  show(index);
+  present(dialog);
+}
+
+function present(dialog) {
+  const origin = document.activeElement;
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    if (origin?.isConnected) origin.focus({ preventScroll: true });
+  }, { once: true });
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+  dialog.showModal();
+}
+
+function openGallery(title, photos, start) {
+  const dialog = element("dialog", "project-gallery");
+  const header = element("header");
+  const heading = element("h3", "", title);
+  heading.id = "project-gallery-title";
+  dialog.setAttribute("aria-labelledby", heading.id);
+  const close = selectTag("关闭", () => dialog.close());
+  header.append(heading, close);
+
+  const figure = element("figure");
+  const image = element("img");
+  const missing = element("p", "empty", "这张配图暂时无法加载。");
+  const caption = element("figcaption");
+  const controls = element("div", "gallery-controls");
+  const previous = selectTag("上一张", () => show(index - 1));
+  const next = selectTag("下一张", () => show(index + 1));
+  const counter = element("span");
+  counter.setAttribute("aria-live", "polite");
+  controls.append(previous, counter, next);
+  const viewport = element("div", "gallery-viewport");
+  const zoom = selectTag("放大", () => {
+    const expanded = viewport.classList.toggle("zoomed");
+    zoom.textContent = expanded ? "适应" : "放大";
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+  });
+  header.insertBefore(zoom, close);
+  viewport.append(image);
+  figure.append(viewport, missing, caption);
+  dialog.append(header);
+  controls.hidden = photos.length === 1;
+  dialog.append(figure, controls);
+  let index = 0;
+
+  function show(nextIndex) {
+    index = Math.max(0, Math.min(photos.length - 1, nextIndex));
+    const photo = photos[index];
+    viewport.classList.remove("zoomed");
+    zoom.textContent = "放大";
+    zoom.disabled = false;
+    missing.hidden = true;
+    image.hidden = false;
+    image.alt = photo.caption || "项目配图";
+    image.src = "./" + photo.src;
+    caption.textContent = photo.caption;
+    counter.textContent = (index + 1) + " / " + photos.length;
+    previous.disabled = index === 0;
+    next.disabled = index === photos.length - 1;
+  }
+  image.addEventListener("error", () => { zoom.disabled = true; image.hidden = true; missing.hidden = false; });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(index - 1);
+    if (event.key === "ArrowRight") show(index + 1);
+  });
+  let touch;
+  image.addEventListener("touchstart", event => { touch = event.touches.length === 1 ? event.touches[0] : null; });
+  image.addEventListener("touchend", event => {
+    if (!touch || event.touches.length || viewport.classList.contains("zoomed")) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - touch.clientX;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(end.clientY - touch.clientY) * 1.5) show(index - Math.sign(dx));
+    touch = null;
+  });
+  document.body.append(dialog);
+  show(start);
+  present(dialog);
+}
+
+function projectSection(label, meta) {
+  const group = element("section", "project-group");
+  const heading = element("header", "project-group-heading");
+  heading.append(element("h3", "project-group-title", label), element("span", "panel-meta", meta));
+  group.append(heading);
+  return group;
+}
+
+function projectGroup(label, description, projects) {
+  const group = projectSection(label, [description, projects.length + " 项"].filter(Boolean).join(" · "));
   const tags = element("div", "archive-tags project-tags");
   tags.setAttribute("role", "group");
-  tags.setAttribute("aria-label", "选择项目");
+  tags.setAttribute("aria-label", "选择" + label);
   const content = element("div");
   content.setAttribute("aria-live", "polite");
-  const tabs = data.projects.map((project, index) => selectTag(project.title, () => showProject(index)));
+  const tabs = projects.map((project, index) => selectTag(project.title, () => showProject(index)));
 
   function showProject(index) {
-    activeProject = index;
+    projectSelection.set(label, index);
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
-    content.replaceChildren(projectCard(data.projects[index]));
+    content.replaceChildren(projectCard(projects[index]));
   }
 
   tags.append(...tabs);
-  archiveBody.replaceChildren(meta, tags, content);
-  showProject(Math.min(activeProject, data.projects.length - 1));
+  group.append(tags, content);
+  showProject(Math.min(projectSelection.get(label) ?? 0, projects.length - 1));
+  return group;
+}
+
+function archivedProjects(projects) {
+  const group = projectSection("旧案", projects.length + " 项");
+  const directory = element("ul", "project-archive");
+  for (const project of projects) {
+    const item = element("li");
+    const details = element("details");
+    const summary = element("summary");
+    summary.append(element("span", "", project.title), icon("down"));
+    details.append(summary, projectCard(project, true));
+    item.append(details);
+    directory.append(item);
+  }
+  group.append(directory);
+  return group;
+}
+
+function projectBoard() {
+  const current = [];
+  const archived = [];
+  const other = [];
+  for (const project of data.projects) {
+    if (project.kind.startsWith("现案 · ")) current.push(project);
+    else if (project.kind.startsWith("旧案 · ")) archived.push(project);
+    else other.push(project);
+  }
+  const groups = [];
+  if (current.length) groups.push(projectGroup("现案", "进行中", current));
+  if (archived.length) groups.push(archivedProjects(archived));
+  if (other.length) groups.push(projectGroup("其他记录", "", other));
+  archiveBody.replaceChildren(...(groups.length ? groups :
+    [element("p", "empty", "看板上暂时没有公开项目。")]));
 }
 
 function ledgerTable(rows) {
@@ -185,7 +470,18 @@ function ledger(id) {
   select.disabled = !reports.length;
   label.append(select);
   const summary = element("span", "panel-meta");
-  meta.append(label, summary);
+  const arrows = element("div", "period-pager");
+  const earlier = selectTag("‹", () => turnPeriod(1));
+  const later = selectTag("›", () => turnPeriod(-1));
+  earlier.setAttribute("aria-label", "上一个账期");
+  later.setAttribute("aria-label", "下一个账期");
+  function turnPeriod(step) {
+    select.selectedIndex += step;
+    select.dispatchEvent(new Event("change"));
+  }
+  arrows.append(earlier, later);
+  arrows.hidden = reports.length < 2;
+  meta.append(label, summary, arrows);
   const content = element("div", "report-content");
   content.setAttribute("aria-live", "polite");
   const privacy = element("p", "archive-note");
@@ -194,6 +490,8 @@ function ledger(id) {
   function showPeriod() {
     const report = reports.find((entry) => entry.period === select.value);
     const count = report?.rows.length || 0;
+    earlier.disabled = select.selectedIndex >= reports.length - 1;
+    later.disabled = select.selectedIndex <= 0;
     summary.textContent = count ? count + " 条记录" : "";
     if (!count) {
       content.replaceChildren(element("p", "empty", report ? "这个月暂时没有公开记录。" : "暂时没有公开账期。"));
@@ -210,37 +508,118 @@ function ledger(id) {
   showPeriod();
 }
 
+function tripCard(trip, selectedEvent = null) {
+  const card = element("button", "postcard postcard-front");
+  card.type = "button";
+  const stamp = element("span", "postcard-stamp");
+  stamp.dataset.status = trip.status;
+  stamp.append(icon("pin"), trip.status);
+  const top = element("span", "postcard-heading");
+  const heading = element("span");
+  heading.append(element("span", "postcard-title", trip.region),
+    element("span", "paper-date", chineseMonth(selectedEvent?.date ?? trip.period)));
+  top.append(heading, stamp);
+  const images = photosForPlace(trip, selectedEvent);
+  const count = images.length;
+  if (count) {
+    const strip = element("img", "trip-strip");
+    strip.src = "./" + images[0].src;
+    strip.alt = images[0].caption;
+    strip.addEventListener("error", () => strip.remove());
+    card.append(strip);
+  }
+  const action = (trip.status === "已到访" ? "阅读游记" : "查看计划") + (count ? " · " + count + " 张配图" : "");
+  card.append(top);
+  if (!selectedEvent || trip.events.length === 1) card.append(element("span", "postcard-note", trip.note));
+  card.append(element("span", "postcard-action", action + "　→"));
+  card.onclick = () => openReader(trip, true, selectedEvent);
+  return card;
+}
+
 function travelJournal() {
   const entries = [...data.trips].sort((a, b) => b.period.localeCompare(a.period));
-  const filters = element("div", "archive-tags travel-filters");
-  filters.setAttribute("role", "group");
-  filters.setAttribute("aria-label", "筛选旅途状态");
-  const list = element("div", "postcards");
-  list.setAttribute("aria-live", "polite");
-  const states = ["全部", "已到访", "计划"];
-  const tags = states.map((state) => selectTag(state, () => showTrips(state)));
+  const places = visitedPlaces(entries);
+  const placeField = element("label", "trip-place-field", "到访地点");
+  const placePicker = element("select");
+  placePicker.append(element("option", "", "全部地点"));
+  places.forEach((place) => placePicker.append(element("option", "", place.name)));
+  placePicker.addEventListener("change", () => choosePlace(places[placePicker.selectedIndex - 1] ?? null));
+  placeField.append(placePicker);
+  placeField.hidden = !places.length;
+  const panel = element("div", "postcards");
+  const map = travelMap(places, choosePlace);
+  activeTravelMap = map;
+  document.querySelector("#window-picture").replaceChildren(map.node);
 
-  function showTrips(state) {
-    tripFilter = state;
-    tags.forEach((tag, index) => tag.setAttribute("aria-pressed", String(states[index] === state)));
-    const cards = entries.filter((trip) => state === "全部" || state === trip.status).map((trip) => {
-      const postcard = element("article", "postcard");
-      const stamp = element("span", "postcard-stamp");
-      stamp.dataset.status = trip.status;
-      stamp.append(icon("pin"), trip.status);
-      const top = element("div", "postcard-heading");
-      const text = element("div");
-      text.append(element("h3", "", trip.region), element("p", "paper-date", chineseMonth(trip.period)));
-      top.append(text, stamp);
-      postcard.append(top, element("p", "postcard-note", trip.note));
-      return postcard;
-    });
-    if (!cards.length) cards.push(element("p", "empty", "这一格还没有旅途记录。"));
-    list.replaceChildren(...cards);
+  function choosePlace(place) {
+    placePicker.selectedIndex = places.indexOf(place) + 1;
+    map.select(place);
+    if (!place) {
+      if (!places.length) {
+        panel.replaceChildren(element("p", "empty", "暂无已标注的到访地。"));
+        return;
+      }
+      const visits = entries.filter(t => t.status === "已到访" && t.events?.length);
+      const counter = element("div", "trip-count", places.length + " 处足迹　·　" + visits.length + " 篇手记");
+      const preview = element("div", "travel-sample");
+      let position = 0;
+      const draw = selectTag("换一张", () => {
+        position = (position + 1 + Math.floor(Math.random() * (visits.length - 1))) % visits.length;
+        preview.replaceChildren(tripCard(visits[position]));
+      });
+      draw.hidden = visits.length <= 1;
+      counter.append(draw);
+      preview.setAttribute("aria-live", "polite");
+      preview.append(tripCard(visits[position]));
+      panel.replaceChildren(counter, preview);
+      return;
+    }
+    const visits = [...place.visits].sort((a, b) => b.event.date.localeCompare(a.event.date));
+    const timeline = element("section", "trip-timeline");
+    timeline.append(element("h3", "", place.name));
+    const record = element("div", "postcards");
+    record.setAttribute("aria-live", "polite");
+
+    function showVisit(index) {
+      const { event, trip } = visits[index];
+      const date = element("time", "", event.date);
+      date.dateTime = event.date;
+      const story = element("p", "", event.note);
+      record.replaceChildren(date, story, tripCard(trip, event));
+    }
+
+    if (visits.length > 1) {
+      const field = element("label", "trip-place-field", "到访记录");
+      const picker = element("select");
+      visits.forEach(({ event }) => picker.append(element("option", "", event.date + " · " + event.note)));
+      picker.addEventListener("change", () => showVisit(picker.selectedIndex));
+      field.append(picker);
+      timeline.append(field);
+    }
+    timeline.append(record);
+    panel.replaceChildren(timeline);
+    showVisit(0);
   }
-  filters.append(...tags);
-  archiveBody.replaceChildren(filters, list);
-  showTrips(tripFilter);
+
+  const extras = element("div", "trip-extras");
+  const groups = [
+    ["未标注记录", entries.filter((trip) => trip.status === "已到访" && !trip.events?.length)],
+    ["旅行计划", entries.filter((trip) => trip.status === "计划")],
+  ];
+  for (const [label, trips] of groups) {
+    if (!trips.length) continue;
+    const details = element("details");
+    const picker = element("select");
+    picker.setAttribute("aria-label", label);
+    trips.forEach((trip) => picker.append(element("option", "", trip.region + " · " + trip.period)));
+    const card = element("div");
+    card.append(tripCard(trips[0]));
+    picker.addEventListener("change", () => card.replaceChildren(tripCard(trips[picker.selectedIndex])));
+    details.append(element("summary", "", label + " · " + trips.length + " 项"), picker, card);
+    extras.append(details);
+  }
+  archiveBody.replaceChildren(placeField, panel, extras);
+  choosePlace(null);
 }
 
 function windowLinks() {
@@ -271,6 +650,10 @@ function setWindow(id, route) {
   document.querySelector("#panel-icon").replaceChildren(icon(route.icon));
   panelTitle.textContent = route.panel;
   windowAction.querySelector("span").textContent = route.action;
+  if (id === "trips") {
+    document.querySelector("#window-picture").replaceChildren();
+    return;
+  }
 
   const art = element("img", "window-art");
   art.alt = route.scene;
@@ -293,8 +676,12 @@ function loadingMessage() {
 }
 
 function renderRoute({ focus = false } = {}) {
+  document.querySelectorAll(".project-gallery[open], .archive-reader[open]").forEach(dialog => dialog.close());
+  activeTravelMap?.dispose();
+  activeTravelMap = undefined;
   const id = currentRoute();
   const route = routes[id];
+  stampWindows(id);
   home.hidden = id !== "now";
   archive.hidden = id === "now";
   document.title = id === "now" ? "叶记经营所 · ROAM & CO." : route.title + " · 叶记经营所";
@@ -365,14 +752,28 @@ new IntersectionObserver(([entry]) => {
 }).observe(archiveWindow);
 
 const room = document.querySelector("#room");
-const lightButton = document.querySelector("#lighting");
-lightButton.addEventListener("click", () => {
-  const night = room.dataset.light !== "night";
+const paperSwitch = document.querySelector("#paper-switch");
+paperSwitch.addEventListener("click", () => {
+  const hidden = room.toggleAttribute("data-no-labels");
+  paperSwitch.setAttribute("aria-pressed", String(hidden));
+  paperSwitch.textContent = hidden ? "显示纸签" : "收起纸签";
+});
+const switches = [document.querySelector("#lighting"), document.querySelector("#mode-switch")];
+function applyLighting(night) {
   room.dataset.light = night ? "night" : "day";
-  lightButton.setAttribute("aria-pressed", String(night));
-  lightButton.title = night ? "切换日间灯光" : "切换夜间灯光";
-  lightButton.setAttribute("aria-label", lightButton.title);
-  lightButton.querySelector("use").setAttribute("href", night ? "#i-sun" : "#i-moon");
+  document.body.toggleAttribute("data-night", night);
+  document.querySelector('meta[name="theme-color"]').content = night ? "#182f35" : "#fff9e8";
+  for (const button of switches) {
+    button.setAttribute("aria-pressed", String(night));
+    button.title = night ? "切换日间灯光" : "切换夜间灯光";
+    button.setAttribute("aria-label", button.title);
+    button.querySelector("use").setAttribute("href", night ? "#i-sun" : "#i-moon");
+  }
+}
+try { applyLighting(localStorage.getItem("roam-light") === "night"); } catch { applyLighting(false); }
+for (const button of switches) button.addEventListener("click", () => {
+  applyLighting(room.dataset.light !== "night");
+  try { localStorage.setItem("roam-light", room.dataset.light); } catch { /* Private browsing */ }
 });
 
 windowLinks();
