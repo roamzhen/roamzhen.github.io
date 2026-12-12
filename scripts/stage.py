@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     ".nojekyll", "404.html", "index.html", "studio.css", "archive.css", "main.js", "scene.js", "room.js", "renderer.js", "model.js",
     "illustration.js", "atmosphere.js", "travel-map.js", "travel-globe.js", "assets/travel-atlas.svg", "assets/travel-height.png",
-    "life.json", "portrait.png", "assets/workshop-diorama.webp", "assets/workshop-diorama-760.webp", "assets/workshop-diorama.glb", "assets/lingnan-sky.webp",
+    "life.json", "portrait.png", "assets/workshop-diorama.webp", "assets/workshop-diorama-760.webp", "assets/workshop-diorama.glb",
     "assets/roam-operator.webp", "assets/roam-operator.glb", "assets/vendor/three/LICENSE",
     "assets/vendor/three/build/three.core.js", "assets/vendor/three/build/three.webgpu.js",
     "assets/vendor/three/build/three.tsl.js",
@@ -23,7 +24,7 @@ FILES = (
     "assets/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
     "assets/vendor/three/examples/jsm/utils/SkeletonUtils.js",
     "assets/vendor/three/examples/jsm/tsl/display/BloomNode.js",
-    *(f"assets/window-{room}-{width}.webp" for room in ("works", "books", "spend", "trips") for width in (720, 1440)),
+    *(f"assets/window-{room}-{width}.webp" for room in ("works", "books", "spend", "milestones", "trips", "study") for width in (720, 1440)),
 )
 MONTH = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
 PUBLIC_PHOTO = re.compile(r"assets/(?:trips|projects)/[0-9a-f]{64}\.(?:jpg|png|webp)")
@@ -77,8 +78,24 @@ def validate_detail(blocks, asset_folder):
                 raise ValueError("Invalid public detail photo")
 
 
+COLLECTIONS = {
+    "milestones": ("公开里程碑", ("阶段目标", "进行中", "已达成", "阶段报告")),
+    "study": ("公开书房", ("文章", "感悟")),
+}
+
+
 def validate(public):
-    fields(public, ("updated", "period", "dispatch", "projects", "finance", "expenses", "trips"), "life.json")
+    optional = [key for key in COLLECTIONS if key in public]
+    fields(public, ("updated", "period", "dispatch", "projects", "finance", "expenses", "trips", *optional), "life.json")
+    for key in optional:
+        if not isinstance(public[key], list):
+            raise ValueError(f"{key} 须为列表")
+        for entry in public[key]:
+            fields(entry, ("period", "kind", "title", "body"), key)
+            labels(entry, ("period", "kind", "title", "body"))
+            month(entry["period"])
+            if entry["kind"] not in COLLECTIONS[key][1]:
+                raise ValueError(f"{key} 栏目类型错误")
     datetime.date.fromisoformat(public["updated"])
     month(public["period"])
     labels(public, ("dispatch",))
@@ -165,9 +182,12 @@ def serve(port):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument("--previews", action="store_true", help="用 cwebp 为公开项目 PNG 生成阅读版")
     parser.add_argument("--serve", action="store_true", help="启动本机只读公开预览")
     parser.add_argument("--port", type=int, default=4173)
     args = parser.parse_args()
+    if args.previews and (args.serve or not shutil.which("cwebp")):
+        parser.error("--previews 需要发布输出目录和 cwebp。")
     if args.serve == (args.output is not None):
         parser.error("请指定发布输出目录或使用 --serve。")
     public_bytes = (ROOT / "life.json").read_bytes()
@@ -196,7 +216,19 @@ def main():
             destination.write_bytes(public_bytes)
         else:
             shutil.copyfile(source, destination)
-    print(f"Staged {len(files)} public files in {args.output}")
+    previews = 0
+    if args.previews:
+        # Convert only the hash-verified public copies. The gallery keeps the originals.
+        for name in photos:
+            if name.startswith("assets/projects/") and name.endswith(".png"):
+                original = args.output / name
+                subprocess.run(["cwebp", "-quiet", "-metadata", "none", "-q", "82",
+                                str(original), "-o", str(original.with_suffix(".preview.webp"))], check=True)
+                previews += 1
+        index = args.output / "index.html"
+        html = index.read_text(encoding="utf-8")
+        index.write_text(html.replace("<html ", "<html data-previews ", 1), encoding="utf-8")
+    print(f"Staged {len(files)+previews} public files in {args.output}")
 
 
 if __name__ == "__main__":

@@ -15,7 +15,8 @@ const orbitHint = "拖动换视角 · 点纸签";
 const locations = {
   books: [-0.35, 1.35, 1.90],
   works: [-0.11, 1.99, -2.37],
-  spend: [2.38, 1.39, -0.38],
+  study: [-1.95, 1.92, -1.45],
+  milestones: [2.38, 1.39, -0.38],
   trips: [1.92, 1.94, -2.39],
 };
 
@@ -77,6 +78,7 @@ export async function mount(room, { bytes, base }) {
     point: new Vector3(...locations[link.dataset.route]),
   }));
   const projected = new Vector3();
+  let roomWidth, roomHeight;
   let yaw = initialYaw;
   let pitch = initialPitch;
   let nextYaw = yaw;
@@ -119,10 +121,35 @@ export async function mount(room, { bytes, base }) {
     effects.update(time.clock.value, night, camera);
     pipeline.render();
 
-    for (const { link, point } of anchors) {
+    // Give the labels nearest free slots around their projected objects.
+    const placed = [];
+    for (const { link, point, labelWidth, labelHeight } of anchors) {
       projected.copy(point).project(camera);
-      link.style.setProperty("--room-x", `${MathUtils.clamp((projected.x + 1) * 50, 13, 87)}%`);
-      link.style.setProperty("--room-y", `${MathUtils.clamp((1 - projected.y) * 50, 17, 80)}%`);
+      const width = roomWidth, height = roomHeight;
+      const px = (projected.x + 1) * width / 2;
+      const py = (1 - projected.y) * height / 2;
+      const left = labelWidth / 2 + 6, top = labelHeight / 2 + 8;
+      const x = MathUtils.clamp(px, left, width - left);
+      const y = MathUtils.clamp(py, top, height - top);
+      const xs = [x], ys = [y];
+      for (const other of placed) {
+        const dx = (other.labelWidth + labelWidth) / 2 + 6;
+        const dy = (other.labelHeight + labelHeight) / 2 + 9;
+        xs.push(other.x - dx, other.x + dx);
+        ys.push(other.y - dy, other.y + dy);
+      }
+      let best = { x, y, labelWidth, labelHeight }, distance = Infinity;
+      for (const cx of xs) for (const cy of ys) {
+        const cost = (cx - x) ** 2 + (cy - y) ** 2;
+        if (cost >= distance || cx < left || cx > width - left || cy < top || cy > height - top) continue;
+        if (placed.some(other => Math.abs(cx - other.x) < (labelWidth + other.labelWidth)/2 + 6 &&
+            Math.abs(cy - other.y) < (labelHeight + other.labelHeight)/2 + 9)) continue;
+        best = { x: cx, y: cy, labelWidth, labelHeight };
+        distance = cost;
+      }
+      placed.push(best);
+      link.style.setProperty("--room-x", best.x + "px");
+      link.style.setProperty("--room-y", best.y + "px");
     }
 
     if (active || moving) frame = requestAnimationFrame(draw);
@@ -138,6 +165,12 @@ export async function mount(room, { bytes, base }) {
     const width = room.clientWidth;
     const height = room.clientHeight;
     if (!width || !height || lost) return;
+    roomWidth = width;
+    roomHeight = height;
+    for (const anchor of anchors) {
+      anchor.labelWidth = anchor.link.offsetWidth;
+      anchor.labelHeight = anchor.link.offsetHeight;
+    }
     const aspect = width / height;
     const halfHeight = Math.max(size.y * 0.64 + size.z * 0.135, Math.hypot(size.x, size.z) * 0.53 / aspect);
     camera.left = -halfHeight * aspect;

@@ -5,19 +5,23 @@ const routes = {
   now: { title: "工作室", icon: "home" },
   works: {
     title: "项目看板", icon: "projects", intro: "查看进行中的现案，或翻阅旧案存档。",
-    panel: "在册项目", action: "翻看项目签", scene: "绿藤垂在项目板旁，板上钉着电车、帆船和岭南小院的画稿。",
+    panel: "在册项目", action: "翻看项目签", scene: "江边船坞里，工匠正在搭建木船，船身露出一排弯曲的肋骨。",
   },
   books: {
-    title: "财务账簿", icon: "books", intro: "按月翻阅公开的资金与收入结构。",
-    panel: "月度账页", action: "翻开账页", scene: "绿罩台灯和金桔盆栽之间，摊着一本红书签账簿。",
+    title: "财务账簿", icon: "books", intro: "按月查看资金、收入和生活与创作开销。",
+    panel: "月度账页", action: "翻开账页", scene: "临江的账房里，桌上摊着账簿，旁边摆着算盘和茶盏。",
   },
-  spend: {
-    title: "开销抽屉", icon: "spend", intro: "生活与创作开销，按月收在这一格。",
-    panel: "收据夹", action: "看看收据", scene: "绿柜的抽屉里分放着信封和用红绳扎好的票据。",
+  milestones: {
+    title: "里程碑", icon: "milestones", intro: "从阶段目标到每一期经营报告。",
+    panel: "阶段档案", action: "查看进展", scene: "石阶沿山路向上延伸，远处的塔俯瞰珠江。",
   },
   trips: {
     title: "旅行地图", icon: "trips", intro: "拖动旋转，滚轮或双指缩放。点地名翻看旅途记录。",
     panel: "到访记录", action: "查看旅途",
+  },
+  study: {
+    title: "书房", icon: "study", intro: "写成篇的文章，和随手记下的感悟。",
+    panel: "文章与感悟", action: "翻阅文稿", scene: "暮色中的窗棂旁，油灯照亮了书架和摊开的笔记。",
   },
 };
 const stages = ["设定", "样件", "内部可玩", "公开试玩"];
@@ -58,13 +62,15 @@ function chineseMonth(period) {
 
 function currentRoute() {
   const fragment = location.hash.slice(1);
+  if (fragment === "spend") return "books";
   return Object.hasOwn(routes, fragment) ? fragment : "now";
 }
 
 const visitedRooms = new Set();
 try {
   for (const id of (localStorage.getItem("roam-windows") || "").split(",")) {
-    if (routes[id]?.panel) visitedRooms.add(id);
+    if (id === "spend") visitedRooms.add("books");
+    else if (routes[id]?.panel) visitedRooms.add(id);
   }
 } catch { /* Session-only stamps when local storage is unavailable. */ }
 
@@ -81,6 +87,45 @@ function stampWindows(id) {
     ? "已探访 " + visitedRooms.size + " / " + cards.length : "";
 }
 
+// Try a second resolution before hiding an unavailable illustration.
+function protectArt(image) {
+  const candidates = image.srcset.split(",").map(item => item.trim().split(" ")[0]).filter(Boolean);
+  function recover() {
+    const failed = new URL(image.currentSrc || image.src, document.baseURI);
+    const alternate = candidates.find(src => new URL(src, document.baseURI).pathname !== failed.pathname);
+    image.removeAttribute("srcset");
+    image.onerror = () => { image.style.visibility = "hidden"; };
+    failed.searchParams.set("retry", "1");
+    image.src = alternate || failed.href;
+  }
+  image.onerror = recover;
+  if (image.complete && !image.naturalWidth && image.isConnected) recover();
+}
+document.querySelectorAll(".room-art, .operator-poster, .operator-identity img").forEach(protectArt);
+
+function loadPhoto(image, src, unavailable, preview = false) {
+  const original = "./" + src;
+  const compact = preview && document.documentElement.hasAttribute("data-previews")
+    && src.startsWith("assets/projects/") && src.endsWith(".png");
+  image.onerror = () => {
+    image.onerror = unavailable;
+    image.src = compact ? original : original + "?retry=1";
+  };
+  image.src = compact ? original.replace(/\.png$/, ".preview.webp") : original;
+}
+
+// The skyline doubles as a preview of the room being explored.
+const panorama = document.querySelector(".masthead .river");
+for (const spot of document.querySelectorAll(".room .hotspot")) {
+  function previewRoom() { panorama.dataset.route = spot.dataset.route; }
+  function clearPreview() { delete panorama.dataset.route; }
+  spot.addEventListener("pointerenter", previewRoom);
+  spot.addEventListener("pointerleave", clearPreview);
+  spot.addEventListener("focus", previewRoom);
+  spot.addEventListener("blur", clearPreview);
+  spot.addEventListener("click", clearPreview);
+}
+
 function overviewCard(id, label, value) {
   const card = element("a", "overview-card");
   card.href = "#" + id;
@@ -93,6 +138,7 @@ function overviewCard(id, label, value) {
   art.srcset = `./assets/window-${id}-720.webp 720w, ./assets/window-${id}-1440.webp 1440w`;
   art.src = "./assets/window-" + id + "-720.webp";
   art.loading = "lazy";
+  protectArt(art);
   const stamp = element("span", "window-stamp");
   stamp.append(icon(routes[id].icon), "已访");
   card.append(art, stamp, title, element("strong", "", value), icon("arrow"));
@@ -106,15 +152,13 @@ function renderOverview() {
   const tripCount = data.trips.filter((trip) => trip.status === "已到访").length;
   const hasTripPlan = data.trips.some((trip) => trip.status === "计划");
   const inProgress = data.projects.filter((project) => project.kind.startsWith("现案 · ")).length;
-  function latest(reports, fallback) {
-    const report = reports.filter(item => item.rows.length).sort((a,b) => b.period.localeCompare(a.period))[0];
-    return report ? Number(report.period.slice(5)) + " 月 · " + report.rows.length + " 类" : fallback;
-  }
+  const reportCount = (data.milestones || []).filter(item => item.kind === "阶段报告").length;
   document.querySelector("#overview-cards").replaceChildren(
     overviewCard("works", "项目看板", inProgress ? inProgress + " 个进行中" : data.projects.length + " 个在册"),
-    overviewCard("books", "财务账簿", latest(data.finance, "资金结构")),
-    overviewCard("spend", "开销抽屉", latest(data.expenses, "支出分类")),
+    overviewCard("books", "财务账簿", "资金与开销"),
+    overviewCard("milestones", "里程碑", reportCount ? reportCount + " 期阶段报告" : "阶段目标"),
     overviewCard("trips", "旅行地图", tripCount ? tripCount + " 篇手记" : hasTripPlan ? "行程草案" : "待记录"),
+    overviewCard("study", "书房", data.study?.length ? data.study.length + " 篇文稿" : "文章与感悟"),
   );
 }
 
@@ -167,15 +211,15 @@ function photosForPlace(trip, event) {
   });
 }
 
-function openReader(entry, isTrip = false, selectedEvent = null) {
-  const list = isTrip ? data.trips.filter(t => t.status === entry.status) :
-    data.projects.filter(p => p.kind.split(" · ")[0] === entry.kind.split(" · ")[0]);
+function openReader(entry, isTrip = false, selectedEvent = null, collection = null) {
+  const list = collection?.list ?? (isTrip ? data.trips.filter(t => t.status === entry.status) :
+    data.projects.filter(p => p.kind.split(" · ")[0] === entry.kind.split(" · ")[0]));
   let index = list.indexOf(entry);
   const dialog = element("dialog", "archive-reader");
   dialog.dataset.type = isTrip ? "trip" : "project";
   dialog.setAttribute("aria-labelledby", "reader-title");
   const bar = element("header", "reader-bar");
-  const back = selectTag(isTrip ? "返回地图" : "返回看板", () => dialog.close());
+  const back = selectTag("返回" + (collection?.label || (currentRoute() === "study" ? "书房" : isTrip ? "地图" : "看板")), () => dialog.close());
   const size = selectTag("大字", () => {
     size.setAttribute("aria-pressed", String(dialog.classList.toggle("large-type")));
   });
@@ -199,12 +243,17 @@ function openReader(entry, isTrip = false, selectedEvent = null) {
     const heading = element("h2", "", title);
     heading.id = "reader-title";
     heading.tabIndex = -1;
-    const date = chineseMonth(isTrip ? (active?.date ?? item.period) : item.updated);
+    const date = chineseMonth(isTrip ? (active?.date ?? item.period) : (item.updated || item.period));
     const type = isTrip ? "旅行手记" : item.kind;
-    number.textContent = (isTrip ? "旅途" : "项目") + "  " + (i + 1) + " / " + list.length;
+    number.textContent = (collection?.label || (isTrip ? "旅途" : "项目")) + "  " + (i + 1) + " / " + list.length;
     page.replaceChildren(element("p", "reader-meta", type + "　／　" + date), heading);
     const blocks = active ? photosForPlace(item, active) : (isTrip ? item.detail : item.gallery) || [];
-    if (isTrip) {
+    if (collection) {
+      for (const paragraph of item.body.split(/\n\s*\n/)) {
+        const section = paragraph.startsWith("### ");
+        page.append(element(section ? "h3" : "p", "", section ? paragraph.slice(4) : paragraph));
+      }
+    } else if (isTrip) {
       const visits = item.events || [];
       if (visits.length) {
         const route = element("details", "reader-route");
@@ -242,15 +291,23 @@ function openReader(entry, isTrip = false, selectedEvent = null) {
       const image = element("img");
       image.alt = block.caption || title;
       image.loading = "lazy";
+      if (!isTrip) {
+        button.classList.add("project-plate");
+        image.width = 1600;
+        image.height = 900;
+      }
       image.decoding = "async";
-      image.src = "./" + block.src;
-      image.addEventListener("error", () => {
-        button.disabled = true;
-        button.textContent = "图片暂时无法加载";
-      });
-      button.setAttribute("aria-label", "放大查看 · " + image.alt);
-      button.append(image);
-      button.onclick = () => openGallery(title, photos, photos.indexOf(block));
+      function readPhoto() {
+        button.setAttribute("aria-label", "放大查看 · " + image.alt);
+        button.replaceChildren(image);
+        button.onclick = () => openGallery(title, photos, photos.indexOf(block));
+        loadPhoto(image, block.src, () => {
+          button.textContent = "图片加载失败 · 点击重试";
+          button.setAttribute("aria-label", "重新加载 · " + image.alt);
+          button.onclick = readPhoto;
+        }, true);
+      }
+      readPhoto();
       figure.append(button, element("figcaption", "", block.caption || title));
       page.append(figure);
     }
@@ -332,13 +389,17 @@ function openGallery(title, photos, start) {
     missing.hidden = true;
     image.hidden = false;
     image.alt = photo.caption || "项目配图";
-    image.src = "./" + photo.src;
+    loadPhoto(image, photo.src, () => {
+      zoom.disabled = true;
+      image.hidden = true;
+      missing.hidden = false;
+    });
     caption.textContent = photo.caption;
     counter.textContent = (index + 1) + " / " + photos.length;
     previous.disabled = index === 0;
     next.disabled = index === photos.length - 1;
   }
-  image.addEventListener("error", () => { zoom.disabled = true; image.hidden = true; missing.hidden = false; });
+  missing.append(selectTag("重新加载", () => show(index)));
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") show(index - 1);
     if (event.key === "ArrowRight") show(index + 1);
@@ -454,9 +515,64 @@ function receipts(rows) {
   return list;
 }
 
-function ledger(id) {
-  const reports = (id === "books" ? data.finance : data.expenses)
-    .slice().sort((a, b) => b.period.localeCompare(a.period));
+function collection(id) {
+  const study = id === "study";
+  const entries = data[id] || [];
+  const readings = study ? data.trips.filter(t => t.detail?.some(b => b.text) && t.status === "已到访").slice(0, 3) : [];
+  const filters = study
+    ? [["全部", entries], ["文章", entries.filter(e => e.kind === "文章")], ["感悟", entries.filter(e => e.kind === "感悟")]]
+    : [["全部", entries], ["阶段目标", entries.filter(e => e.kind !== "阶段报告")], ["阶段报告", entries.filter(e => e.kind === "阶段报告")]];
+  const tabs = element("div", "archive-tags");
+  const content = element("div", "folio-list");
+  content.setAttribute("aria-live", "polite");
+  const controls = filters.map(([label, list], i) => selectTag(label, () => show(i)));
+  tabs.append(...controls);
+  function show(index) {
+    const [label, list] = filters[index];
+    controls.forEach((btn, i) => btn.setAttribute("aria-pressed", String(i === index)));
+    content.replaceChildren();
+    if (!list.length) content.append(element("p", "empty", index ? "暂时没有公开的" + label + "。" :
+      study ? "书房还没有公开的文章和感悟。" : "尚未记录阶段目标和报告。"));
+    for (const item of list) {
+      const row = element("button", "folio-entry");
+      row.type = "button";
+      row.dataset.kind = item.kind;
+      const meta = element("span", "folio-meta");
+      meta.append(element("span", "paper-badge", item.kind), chineseMonth(item.period));
+      row.append(meta, element("strong", "", item.title), icon("arrow"));
+      if (study || item.kind === "阶段报告") {
+        row.append(element("span", "folio-excerpt", item.body.replace(/^### /gm, "")));
+      }
+      row.onclick = () => openReader(item, false, null, { list, label: study ? "书房" : "里程碑" });
+      content.append(row);
+    }
+    if (!index && readings.length) {
+      content.append(element("h3", "reading-label", "旅途选读"));
+      for (const trip of readings) {
+        const row = element("button", "reading-link");
+        row.type = "button";
+        row.append(element("span", "", trip.region), element("time", "", trip.period), icon("arrow"));
+        row.onclick = () => openReader(trip, true);
+        content.append(row);
+      }
+    }
+  }
+  archiveBody.replaceChildren(tabs, content);
+  show(0);
+}
+
+function ledger() {
+  const expenses = location.hash === "#spend";
+  const tabs = element("div", "archive-tags ledger-tabs");
+  for (const [href, name] of [["#books", "资金与收入"], ["#spend", "开销"]]) {
+    const link = element("a", "archive-tag", name);
+    link.href = href;
+    if (href === (expenses ? "#spend" : "#books")) link.setAttribute("aria-current", "page");
+    tabs.append(link);
+  }
+  const periods = [...new Set([...data.finance, ...data.expenses].map(entry => entry.period))].sort().reverse();
+  const source = expenses ? data.expenses : data.finance;
+  const reports = periods.map(period => source.find(r => r.period === period) || { period, rows: [] });
   const meta = element("div", "report-controls");
   const label = element("label", "", "账期");
   const select = element("select");
@@ -466,7 +582,7 @@ function ledger(id) {
     select.append(option);
   }
   const newestPublished = reports.find((report) => report.rows.length);
-  select.value = periodSelection.get(id) ?? newestPublished?.period ?? reports[0]?.period ?? "";
+  select.value = periodSelection.get("books") ?? newestPublished?.period ?? reports[0]?.period ?? "";
   select.disabled = !reports.length;
   label.append(select);
   const summary = element("span", "panel-meta");
@@ -497,14 +613,14 @@ function ledger(id) {
       content.replaceChildren(element("p", "empty", report ? "这个月暂时没有公开记录。" : "暂时没有公开账期。"));
       return;
     }
-    content.replaceChildren(id === "books" ? ledgerTable(report.rows) : receipts(report.rows));
+    content.replaceChildren(expenses ? receipts(report.rows) : ledgerTable(report.rows));
   }
 
   select.addEventListener("change", () => {
-    periodSelection.set(id, select.value);
+    periodSelection.set("books", select.value);
     showPeriod();
   });
-  archiveBody.replaceChildren(meta, content, privacy);
+  archiveBody.replaceChildren(tabs, meta, content, privacy);
   showPeriod();
 }
 
@@ -523,9 +639,8 @@ function tripCard(trip, selectedEvent = null) {
   const count = images.length;
   if (count) {
     const strip = element("img", "trip-strip");
-    strip.src = "./" + images[0].src;
+    loadPhoto(strip, images[0].src, () => strip.remove());
     strip.alt = images[0].caption;
-    strip.addEventListener("error", () => strip.remove());
     card.append(strip);
   }
   const action = (trip.status === "已到访" ? "阅读游记" : "查看计划") + (count ? " · " + count + " 张配图" : "");
@@ -633,7 +748,10 @@ function windowLinks() {
     art.loading = "lazy";
     art.width = 720;
     art.height = 480;
+    art.sizes = "100px";
+    art.srcset = `./assets/window-${id}-720.webp 720w, ./assets/window-${id}-1440.webp 1440w`;
     art.src = `./assets/window-${id}-720.webp`;
+    protectArt(art);
     const label = element("span", "window-link-label");
     label.append(icon(route.icon), route.title, icon("arrow"));
     link.append(art, label);
@@ -642,7 +760,9 @@ function windowLinks() {
 }
 
 function setWindow(id, route) {
-  if (archive.dataset.room === id) return;
+  const artId = id === "books" && location.hash === "#spend" ? "spend" : id;
+  if (archive.dataset.art === artId) return;
+  archive.dataset.art = artId;
   archive.dataset.room = id;
   document.querySelector("#archive-icon").replaceChildren(icon(route.icon));
   archiveTitle.textContent = route.title;
@@ -656,12 +776,13 @@ function setWindow(id, route) {
   }
 
   const art = element("img", "window-art");
-  art.alt = route.scene;
+  art.alt = artId === "spend" ? "江边果摊上，摊主正把鲜果包好。" : route.scene;
   art.width = 1440;
   art.height = 960;
   art.sizes = "(max-width: 740px) 94vw, (max-width: 1120px) 57vw, 800px";
-  art.srcset = `./assets/window-${id}-720.webp 720w, ./assets/window-${id}-1440.webp 1440w`;
-  art.src = `./assets/window-${id}-720.webp`;
+  art.srcset = `./assets/window-${artId}-720.webp 720w, ./assets/window-${artId}-1440.webp 1440w`;
+  art.src = `./assets/window-${artId}-720.webp`;
+  protectArt(art);
   document.querySelector("#window-picture").replaceChildren(art);
 }
 
@@ -703,7 +824,8 @@ function renderRoute({ focus = false } = {}) {
   if (!data) archiveBody.replaceChildren(loadingMessage());
   else if (id === "works") projectBoard();
   else if (id === "trips") travelJournal();
-  else ledger(id);
+  else if (id === "books") ledger();
+  else collection(id);
   if (focus) archiveTitle.focus({ preventScroll: true });
 }
 
@@ -733,7 +855,13 @@ document.addEventListener("click", (event) => {
   renderRoute({ focus: true });
   window.scrollTo(0, 0);
 });
-window.addEventListener("hashchange", () => {
+window.addEventListener("hashchange", event => {
+  const finance = ["#books", "#spend"];
+  if (finance.includes(new URL(event.oldURL).hash) && finance.includes(location.hash)) {
+    renderRoute();
+    document.querySelector(".ledger-tabs [aria-current]")?.focus({ preventScroll: true });
+    return;
+  }
   renderRoute({ focus: true });
   window.scrollTo(0, 0);
 });
@@ -807,6 +935,6 @@ function loadVisibleModel(container, module, path, priority = "auto") {
   observer.observe(container);
 }
 
-loadVisibleModel(room, () => import("./room.js"), "./assets/workshop-diorama.glb?v=desk-surface-fix");
+loadVisibleModel(room, () => import("./room.js"), "./assets/workshop-diorama.glb?v=river-studio");
 loadVisibleModel(document.querySelector("#portrait-view"), () => import("./scene.js"),
-  "./assets/roam-operator.glb?v=painted-cartoon", "low");
+  "./assets/roam-operator.glb?v=river-artist", "low");

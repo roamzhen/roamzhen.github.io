@@ -111,7 +111,7 @@ function atlasTexture(svg, elevation, geometry) {
   const texture = new CanvasTexture(sheet);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
-  const bands = [[.045,"#b7ce87"], [.115,"#dad58d"], [.23,"#e6b87c"], [.45,"#d09c70"]]
+  const bands = [[.045,"#d2d3a2"], [.115,"#ead6a2"], [.23,"#dfb882"], [.45,"#c69473"]]
     .map(([level, color]) => [contour(elevation, level), color]);
 
   // Ink details share map coordinates with the coast, so turning never reshuffles them.
@@ -165,10 +165,10 @@ function atlasTexture(svg, elevation, geometry) {
       grid.moveTo(0,i); grid.lineTo(7200,i);
     }
     stroke(grid, "#e3fff336", 1.6/scale);
-    stroke(land, "#89d4c5", 24/scale);
-    stroke(land, "#b4e2c6", 14/scale);
+    stroke(land, "#96c7da", 24/scale);
+    stroke(land, "#c0dfdf", 14/scale);
     stroke(land, "#fff0be", 8/scale);
-    fill(land, "#90bc85");
+    fill(land, "#b7c8a5");
     ctx.save();
     ctx.clip(land, "evenodd");
     for (const [path,color] of bands) fill(path,color);
@@ -177,7 +177,7 @@ function atlasTexture(svg, elevation, geometry) {
     stroke(peaks,"#866748",1.6);
     fill(snow,"#fff9e4");
     ctx.restore();
-    stroke(land, "#527f69", 2.1/scale);
+    stroke(land, "#566d73", 2.1/scale);
   }
 
   // Repaint a padded geographic window, reusing it during short pans.
@@ -200,7 +200,13 @@ function atlasTexture(svg, elevation, geometry) {
     const x = w === 1 ? .5 : lon, y = h === 1 ? .5 : lat;
     cache = { x, y, w, h };
     ctx.resetTransform();
-    ctx.fillStyle = "#58a8ae";
+    const sea = ctx.createLinearGradient(0, sheet.height*(.5-y/h), 0, sheet.height*(.5+(1-y)/h));
+    sea.addColorStop(0, "#a2cbd6");
+    sea.addColorStop(.32, "#598eb7");
+    sea.addColorStop(.55, "#76b7c9");
+    sea.addColorStop(.8, "#577ea3");
+    sea.addColorStop(1, "#b5d5df");
+    ctx.fillStyle = sea;
     ctx.fillRect(0,0,sheet.width,sheet.height);
     const scale = Math.pow(1/w, .72);
     for (const offset of [-1,0,1]) {
@@ -371,6 +377,10 @@ export async function createGlobe(places, onSelect, fallback) {
 
     // Reserve space for controls and the curved top corners before laying out names.
     const boxes = [];
+    const compass = window.innerWidth > 820;
+    const compassLeft = w * .93 - 64;
+    const compassBottom = h * .07 + 64;
+    let showCompass = compass;
     const hits = [];
     groups.clear();
     const compact = w < 480;
@@ -386,6 +396,7 @@ export async function createGlobe(places, onSelect, fallback) {
         y > h - 16 || (y > h - 66 && (x < 165 || x > w - 158));
       pin.setAttribute("aria-pressed", String(place === selected));
       if (pin.hidden) continue;
+      if (x > compassLeft - 55 && y < compassBottom + 36) showCompass = false;
       const group = hits.find(hit => Math.hypot(x - hit.x, y - hit.y) < (zoom < 4 ? 40 : 28));
       if (group) {
         pin.hidden = true;
@@ -396,6 +407,7 @@ export async function createGlobe(places, onSelect, fallback) {
       groups.set(place, nearby);
       hits.push({ pin, place, x, y, nearby });
     }
+    labels.toggleAttribute("data-compass", showCompass);
     for (const { pin, place, x, y, nearby } of hits) {
       const count = nearby.length;
       pin.setAttribute("aria-label", count > 1 ? place.name + "附近，选择 " + count + " 个地点之一" : place.name);

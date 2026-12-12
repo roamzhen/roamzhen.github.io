@@ -13,7 +13,7 @@ from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
-from stage import ROOT, validate
+from stage import COLLECTIONS, ROOT, validate
 
 MANUSCRIPT = ROOT.parents[1] / "workspace" / "叶记经营所" / "公开档案.md"
 SECTIONS = ("本期近况", "项目", "财务", "开销", "旅途")
@@ -224,6 +224,22 @@ def replace_bytes(path, data, mode):
             temporary.unlink(missing_ok=True)
 
 
+def read_collection(source, name, kinds):
+    if source.resolve() != source or not source.is_file():
+        raise ValueError(f"{name}.md 须为普通文件")
+    intro, sections = headings(source.read_text(encoding="utf-8-sig"), "##")
+    if intro != "# " + name:
+        raise ValueError(f"请保留一级标题 # {name}")
+    records = []
+    for heading, body in sections:
+        parts = heading.split(maxsplit=2)
+        if len(parts) != 3 or parts[1] not in kinds or not body:
+            raise ValueError(f"{name}：每条请写 ## YYYY-MM 类型 标题 和非空正文，类型可选 {'、'.join(kinds)}")
+        period, kind, title = parts
+        records.append(dict(period=period, kind=kind, title=title, body=body))
+    return sorted(records, key=lambda item: item["period"], reverse=True)
+
+
 def merge(manuscript, preview):
     manuscript = manuscript.expanduser().resolve()
     if ROOT in manuscript.parents:
@@ -235,11 +251,18 @@ def merge(manuscript, preview):
         candidate = read_archive(manuscript.read_text(encoding="utf-8-sig"), current["updated"])
         photos = import_trip_details(candidate, current, manuscript.with_name("旅途详情.md"))
         import_project_gallery(candidate, current, manuscript.with_name("项目配图.md"), photos)
+        for key, (name, kinds) in COLLECTIONS.items():
+            source = manuscript.with_name(name + ".md")
+            if source.exists() or source.is_symlink():
+                candidate[key] = read_collection(source, name, kinds)
+            elif key in current:
+                candidate[key] = current[key]
         validate(candidate)
         changes = [label for key, label in zip(
             ("period", "dispatch", "projects", "finance", "expenses", "trips"),
             ("本期月份", "本期近况", *SECTIONS[1:]),
         ) if candidate[key] != current[key]]
+        changes.extend(name for key, (name, _) in COLLECTIONS.items() if candidate.get(key) != current.get(key))
         if not preview:
             for name, source in photos.items():
                 destination = ROOT / name

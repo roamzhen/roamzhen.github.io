@@ -17,7 +17,7 @@ export function paintModel(model, { night, clock, room = false }) {
   const levels = smoothstep(-0.19, -0.12, light).mul(0.22)
     .add(smoothstep(0.26, 0.33, light).mul(0.43))
     .add(smoothstep(0.67, 0.74, light).mul(0.35));
-  const lit = mix(vec3(0.57, 0.65, 0.73), vec3(1.27, 1.10, 0.90), levels);
+  const lit = mix(vec3(0.47, 0.61, 0.82), vec3(1.36, 1.14, 0.90), levels);
   const viewEdge = float(1).sub(dot(normalView.normalize(), positionViewDirection).abs());
   const rim = smoothstep(0.66, 0.96, viewEdge).mul(smoothstep(-0.2, 0.75, light));
   const daylight = lit.add(vec3(0.28, 0.22, 0.11).mul(rim));
@@ -84,8 +84,11 @@ export function illustrationPipeline(renderer, scene, camera, { room = false, ni
   const dy = max(depth.sample(screenUV.add(vertical)).r, depth.sample(screenUV.sub(vertical)).r);
   const ink = smoothstep(room ? 0.0010 : 0.0017, room ? 0.0079 : 0.010, max(dx, dy).sub(center))
     .mul(room ? 0.48 : 0.58);
-  const shadowInk = room ? mix(vec3(0.42, 0.26, 0.16), vec3(0.20, 0.26, 0.42), night) : vec3(0.48, 0.31, 0.20);
-  const outlined = mix(beauty.rgb, beauty.rgb.mul(shadowInk), ink);
+  const shadowInk = room ? mix(vec3(0.29, 0.24, 0.32), vec3(0.20, 0.26, 0.42), night) : vec3(0.48, 0.31, 0.20);
+  // Lift deep shadows into blue ink, keeping the transparent sky clear.
+  const wash = beauty.rgb.add(vec3(.012, .018, .038).mul(beauty.a).mul(
+    float(1).sub(smoothstep(.02, .38, luminance(beauty.rgb)))));
+  const outlined = mix(wash, wash.mul(shadowInk), ink);
   const pipeline = new RenderPipeline(renderer);
   if (room) {
     const glow = bloom(beauty, 0.40, 0.48, 0.99);
