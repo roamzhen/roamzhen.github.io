@@ -3,7 +3,7 @@ import {
   OrthographicCamera, Scene, SphereGeometry, SRGBColorSpace, Vector3,
 } from "three";
 import { createTransparentRenderer } from "./renderer.js";
-import { placePin } from "./travel-map.js";
+import { chartFrame, placePin } from "./travel-map.js";
 
 const initialView = { latitude: 34, longitude: 85 };
 const rad = Math.PI / 180;
@@ -111,8 +111,10 @@ function atlasTexture(svg, elevation, geometry) {
   const texture = new CanvasTexture(sheet);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
-  const bands = [[.045,"#d2d3a2"], [.115,"#ead6a2"], [.23,"#dfb882"], [.45,"#c69473"]]
-    .map(([level, color]) => [contour(elevation, level), color]);
+  const bands = [
+    [.045,"#d8c692","#ac9666"], [.115,"#e9c388","#c49a60"],
+    [.23,"#cf945c","#ad7044"], [.45,"#a86747","#864e3a"],
+  ].map(([level, day, dusk]) => [contour(elevation, level), day, dusk]);
 
   // Ink details share map coordinates with the coast, so turning never reshuffles them.
   const peaks = new Path2D(), snow = new Path2D(), shade = new Path2D();
@@ -131,7 +133,7 @@ function atlasTexture(svg, elevation, geometry) {
     }
   }
 
-  function paint(scale) {
+  function paint(scale, night) {
     ctx.lineJoin = ctx.lineCap = "round";
     const stroke = (path, color, width) => {
       ctx.strokeStyle = color;
@@ -158,33 +160,33 @@ function atlasTexture(svg, elevation, geometry) {
         waves.quadraticCurveTo(x+size/2,y+size/2,x+size,y);
       }
     }
-    stroke(waves, "#e0faf27a", 1.8/scale);
+    stroke(waves, night ? "#aed0c250" : "#d0efda6b", 1.9/scale);
     const grid = new Path2D();
     for (let i = 0; i <= 7200; i += 300) {
       grid.moveTo(i,0); grid.lineTo(i,3600);
       grid.moveTo(0,i); grid.lineTo(7200,i);
     }
-    stroke(grid, "#e3fff336", 1.6/scale);
-    stroke(land, "#96c7da", 24/scale);
-    stroke(land, "#c0dfdf", 14/scale);
-    stroke(land, "#fff0be", 8/scale);
-    fill(land, "#b7c8a5");
+    stroke(grid, "#ffefba42", 1.9/scale);
+    stroke(land, "#b7e7d028", 31/scale);
+    stroke(land, "#a6decd5e", 18/scale);
+    stroke(land, night ? "#dbad6d" : "#f9e2a9", 8/scale);
+    fill(land, night ? "#809779" : "#b9bf8e");
     ctx.save();
     ctx.clip(land, "evenodd");
-    for (const [path,color] of bands) fill(path,color);
+    for (const [path,day,dusk] of bands) fill(path,night ? dusk : day);
     fill(peaks,"#edcd93");
     fill(shade,"#a77552");
     stroke(peaks,"#866748",1.6);
     fill(snow,"#fff9e4");
     ctx.restore();
-    stroke(land, "#566d73", 2.1/scale);
+    stroke(land, "#665139", 2.1/scale);
   }
 
   // Repaint a padded geographic window, reusing it during short pans.
   const uv = geometry.attributes.uv;
   const original = uv.array.slice();
   let cache;
-  function update(center, zoom, aspect) {
+  function update(center, zoom, aspect, night) {
     const lon = ((center.longitude + 180) % 360 + 360) % 360 / 360;
     const lat = .5 - center.latitude / 180;
     const vertical = Math.min(1, 1.22 * Math.max(1, 1/aspect) / zoom);
@@ -194,18 +196,18 @@ function atlasTexture(svg, elevation, geometry) {
       Math.abs(Math.sin(center.latitude * rad)) * vertical;
     const span = cosLat <= 0 || horizontal >= cosLat ? .5 : Math.asin(horizontal/cosLat)/(2*Math.PI);
     const w = Math.min(1, 2.8*span), h = Math.min(1, 2.8*extent);
-    if (cache && cache.w <= w*1.6 && cache.h <= h*1.6 &&
+    if (cache && cache.night === night && cache.w <= w*1.6 && cache.h <= h*1.6 &&
         (cache.w === 1 || Math.abs(lon-cache.x) + span < cache.w/2) &&
         (cache.h === 1 || Math.abs(lat-cache.y) + extent < cache.h/2)) return;
     const x = w === 1 ? .5 : lon, y = h === 1 ? .5 : lat;
-    cache = { x, y, w, h };
+    cache = { x, y, w, h, night };
     ctx.resetTransform();
     const sea = ctx.createLinearGradient(0, sheet.height*(.5-y/h), 0, sheet.height*(.5+(1-y)/h));
-    sea.addColorStop(0, "#a2cbd6");
-    sea.addColorStop(.32, "#598eb7");
-    sea.addColorStop(.55, "#76b7c9");
-    sea.addColorStop(.8, "#577ea3");
-    sea.addColorStop(1, "#b5d5df");
+    sea.addColorStop(0, night ? "#578c8d" : "#87b2b3");
+    sea.addColorStop(.32, night ? "#153c56" : "#286376");
+    sea.addColorStop(.55, night ? "#19556a" : "#438c92");
+    sea.addColorStop(.8, night ? "#1b394f" : "#2c5b71");
+    sea.addColorStop(1, night ? "#789d9b" : "#95bfbb");
     ctx.fillStyle = sea;
     ctx.fillRect(0,0,sheet.width,sheet.height);
     const scale = Math.pow(1/w, .72);
@@ -213,7 +215,7 @@ function atlasTexture(svg, elevation, geometry) {
       if (offset >= x+w/2 || offset+1 <= x-w/2) continue;
       ctx.setTransform(sheet.width/(7200*w),0,0,sheet.height/(3600*h),
         sheet.width*(.5+(offset-x)/w),sheet.height*(.5-y/h));
-      paint(scale);
+      paint(scale,night);
     }
     for (let i = 0; i < uv.count; i++) {
       const u = original[2*i], v = original[2*i+1];
@@ -248,13 +250,17 @@ export async function createGlobe(places, onSelect, fallback) {
   }
   const node = document.createElement("div");
   node.className = "trip-atlas trip-globe";
-  node.append(canvas);
+  const { chart, controls, control, read } = chartFrame(node, places);
+  const limb = document.createElement("div");
+  limb.className = "trip-limb";
+  limb.setAttribute("aria-hidden","true");
+  chart.append(limb,canvas);
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 12);
   const material = new MeshStandardMaterial({ map: texture, roughness: 1 });
-  scene.add(new Mesh(geometry, material), new HemisphereLight("#fff9eb", "#b8d4eb", 2.28));
-  const sun = new DirectionalLight("#fff3dc", 1.14);
-  scene.add(sun);
+  const sky = new HemisphereLight("#fff4d3", "#9ccbd7", 1.95);
+  const sun = new DirectionalLight("#fff3dc", 1.4);
+  scene.add(new Mesh(geometry, material), sky, sun);
   const labels = document.createElement("div");
   labels.className = "trip-globe-labels";
   const groups = new Map();
@@ -291,33 +297,19 @@ export async function createGlobe(places, onSelect, fallback) {
     labels.append(pin);
     return { place, pin, radius: radius(place), vector: position(place.latitude, place.longitude) };
   });
-  node.append(labels);
+  chart.append(labels);
 
-  const controls = document.createElement("div");
-  controls.className = "trip-map-controls";
-  function control(text, label, change) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.setAttribute("aria-label", label);
-    button.addEventListener("click", change);
-    controls.append(button);
-    return button;
-  }
   const more = control("+", "放大地球", () => zoomBy(1.5));
   const less = control("−", "缩小地球", () => zoomBy(1 / 1.5));
   control("全图", "重置地球视角", () => {
     center = { ...initialView };
+    fit = false;
     zoom = 1;
     schedule();
   });
-  const key = document.createElement("span");
-  key.className = "trip-map-key";
-  key.textContent = places.length ? places.length + " 处已到访 · 拖动旋转" : "拖动旋转";
-  node.append(controls, key);
-
   let center = { ...initialView };
   let zoom = initialZoom;
+  let fit = true;
   let selected = null;
   const pointers = new Map();
   let frame = 0;
@@ -326,12 +318,15 @@ export async function createGlobe(places, onSelect, fallback) {
   let disposed = false;
   const projection = new Vector3();
   const bounds = new ResizeObserver(schedule);
-  bounds.observe(node);
+  bounds.observe(chart);
+  const lighting = new MutationObserver(schedule);
+  lighting.observe(document.body,{attributes:true,attributeFilter:["data-night"]});
 
   function schedule() {
     if (!frame && !disposed) frame = requestAnimationFrame(draw);
   }
   function zoomBy(factor, anchor) {
+    fit = false;
     const previous = zoom;
     zoom = clamp(zoom * factor, 1, maxZoom);
     if (anchor && zoom > previous) {
@@ -351,14 +346,17 @@ export async function createGlobe(places, onSelect, fallback) {
 
   function draw() {
     frame = 0;
-    const w = node.clientWidth;
-    const h = node.clientHeight;
+    const w = chart.clientWidth;
+    const h = chart.clientHeight;
     if (!w || !h) return;
     if (w !== width || h !== height) {
       renderer.setSize(w, h, false);
       width = w;
       height = h;
     }
+    // Keep the brass graduation visible on narrow chart windows until
+    // the visitor sets their own zoom, even after a device rotation.
+    if (fit) zoom = clamp(1.22 * (w - 44) / Math.min(w,h), 1, initialZoom);
     const halfHeight = 1.22 * Math.max(1, h / w) / zoom;
     camera.left = -halfHeight * w / h;
     camera.right = -camera.left;
@@ -370,17 +368,25 @@ export async function createGlobe(places, onSelect, fallback) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
     sun.position.copy(new Vector3(-2, 3, 4).applyQuaternion(camera.quaternion));
-    update(center, zoom, w/h);
+    const night = document.body.hasAttribute("data-night");
+    sky.intensity = night ? 1.45 : 1.95;
+    sun.intensity = night ? 1.57 : 1.4;
+    update(center, zoom, w/h, night);
+    read(center,selected && Math.abs(center.longitude-selected.longitude)<.001 &&
+      Math.abs(center.latitude-selected.latitude)<.001 ? selected : null);
+
+    // The brass bezel follows the orthographic silhouette, including at
+    // partial zooms. Never allocate a giant off-screen element at city scale.
+    const diameter = h/halfHeight;
+    limb.hidden = diameter > Math.hypot(w,h);
+    if(!limb.hidden) limb.style.width = diameter + "px";
     renderer.render(scene, camera);
     more.disabled = zoom >= maxZoom;
     less.disabled = zoom <= 1;
 
-    // Reserve space for controls and the curved top corners before laying out names.
+    // The instrument rail is outside this projection, so even the lower
+    // edge of the chart is available for selecting a place.
     const boxes = [];
-    const compass = window.innerWidth > 820;
-    const compassLeft = w * .93 - 64;
-    const compassBottom = h * .07 + 64;
-    let showCompass = compass;
     const hits = [];
     groups.clear();
     const compact = w < 480;
@@ -393,11 +399,11 @@ export async function createGlobe(places, onSelect, fallback) {
       const y = (1 - projection.y) * h / 2;
       const margin = y < 60 ? w * .12 : 16;
       pin.hidden = vector.dot(eye) <= .12 || x < margin || x > w - margin || y < 18 ||
-        y > h - 16 || (y > h - 66 && (x < 165 || x > w - 158));
+        y > h - 16;
       pin.setAttribute("aria-pressed", String(place === selected));
       if (pin.hidden) continue;
-      if (x > compassLeft - 55 && y < compassBottom + 36) showCompass = false;
-      const group = hits.find(hit => Math.hypot(x - hit.x, y - hit.y) < (zoom < 4 ? 40 : 28));
+      const separation = zoom >= 4 ? 28 : compact ? 34 : 40;
+      const group = hits.find(hit => Math.hypot(x - hit.x, y - hit.y) < separation);
       if (group) {
         pin.hidden = true;
         group.nearby.push(place);
@@ -407,7 +413,6 @@ export async function createGlobe(places, onSelect, fallback) {
       groups.set(place, nearby);
       hits.push({ pin, place, x, y, nearby });
     }
-    labels.toggleAttribute("data-compass", showCompass);
     for (const { pin, place, x, y, nearby } of hits) {
       const count = nearby.length;
       pin.setAttribute("aria-label", count > 1 ? place.name + "附近，选择 " + count + " 个地点之一" : place.name);
@@ -417,17 +422,27 @@ export async function createGlobe(places, onSelect, fallback) {
       const extra = count > 1 ? " +" + (count - 1) : "";
       const name = place.name + extra;
       if (pin.firstChild.textContent !== name) pin.firstChild.textContent = name;
-      const half = name.length * 6.5 + 9;
-      const left = clamp(x, half + 6, w - half - 6);
+      // Try both sides of each dot. Only the lettering consumes space here,
+      // since the first pass already separated the pins themselves.
+      const half = place.name.length * 6.5 + extra.length * 4 + 9;
+      const inset = y < 74 ? w*.11 : 6;
+      const left = clamp(x, half + inset, w - half - inset);
       pin.style.setProperty("--offset", (left - x) + "px");
-      const box = { left: left - half, right: left + half, top: y - 39, bottom: y + 12 };
-      const visible = box.top > 3 && boxes.length < (compact ? 4 : 9) &&
-        !boxes.some(b => box.left < b.right + 14 && box.right + 14 > b.left &&
-          box.top < b.bottom + 10 && box.bottom + 10 > b.top) &&
-        !hits.some(hit => hit.pin !== pin && hit.x > box.left - 9 && hit.x < box.right + 9 &&
-          hit.y > box.top - 9 && hit.y < y - 1);
-      pin.toggleAttribute("data-label", visible || place === selected);
-      if (visible || place === selected) boxes.push(box);
+      const options = [false,true].map(below=>({
+        below, left:left-half, right:left+half, top:y+(below?10:-38), bottom:y+(below?38:-10)
+      }));
+      let label;
+      if (boxes.length < (compact ? 4 : 9)) {
+        label = options.find(box=>box.top>3 && box.bottom<h-2 &&
+          !boxes.some(b=> box.left < b.right+9 && box.right+9>b.left &&
+            box.top<b.bottom+6 && box.bottom+6>b.top) &&
+          !hits.some(hit=>hit.pin!==pin && hit.x>box.left-10 && hit.x<box.right+10 &&
+            hit.y>box.top-10 && hit.y<box.bottom+10));
+      }
+      if(!label && place===selected)label=options[Number(y<43)];
+      pin.toggleAttribute("data-below",label?.below ?? y<43);
+      pin.toggleAttribute("data-label",!!label);
+      if(label)boxes.push(label);
     }
   }
 
@@ -437,7 +452,7 @@ export async function createGlobe(places, onSelect, fallback) {
   }
   // Listen on the container so gestures can start on a marker too.
   let moved = false;
-  node.addEventListener("pointerdown", event => {
+  chart.addEventListener("pointerdown", event => {
     if (picker.open || event.button !== 0 || controls.contains(event.target) || pointers.size >= 2) return;
     moved = pointers.size > 0;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -464,7 +479,7 @@ export async function createGlobe(places, onSelect, fallback) {
   node.addEventListener("click", event => {
     if (!picker.open && moved && event.detail && !controls.contains(event.target)) event.stopPropagation();
   }, true);
-  node.addEventListener("wheel", event => {
+  chart.addEventListener("wheel", event => {
     if (picker.open) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
     if ((delta > 0 && zoom <= 1) || (delta < 0 && zoom >= maxZoom)) return;
@@ -491,12 +506,14 @@ export async function createGlobe(places, onSelect, fallback) {
     select(place) {
       selected = place;
       center = place ? { latitude: Math.max(-87, Math.min(87, place.latitude)), longitude: place.longitude } : { ...initialView };
+      fit = !place;
       zoom = place ? Math.max(zoom, 5) : initialZoom;
       schedule();
     },
     dispose() {
       disposed = true;
       bounds.disconnect();
+      lighting.disconnect();
       cancelAnimationFrame(frame);
       canvas.removeEventListener("webglcontextlost", fallback);
       texture.dispose();

@@ -67,7 +67,7 @@ export function paintModel(model, { night, clock, room = false }) {
     const base = original.map ? texture(original.map).rgb : vec3(1);
     const albedo = base.mul(original.color ?? new Color(0xffffff));
     const paper = vec3(1.04, 1.0, .93).mul(luminance(albedo));
-    material.colorNode = mix(albedo, paper, room ? .24 : .14).mul(lighting);
+    material.colorNode = (room ? mix(albedo, paper, .24) : albedo).mul(lighting);
     materials.set(original, material);
     return material;
   }

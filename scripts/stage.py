@@ -14,7 +14,10 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    ".nojekyll", "404.html", "index.html", "studio.css", "archive.css", "main.js", "scene.js", "room.js", "renderer.js", "model.js",
+    "riverside.js", "river-mesh.js", "quay.js", "boats.js", "dial.js", "ledger.js", "globe-stand.js",
+    "studio-gl.js", "studio-light.js", "studio-view.js", "studio-worker.js", "assets/riverside.webp",
+    "archive-models.js", "exhibit.js", "accounts.js", "mechanism.js", "screening.js", "reading-desk.js", "atlas.css",
+    ".nojekyll", "404.html", "index.html", "studio.css", "archive.css", "edition.css", "library.js", "main.js", "scene.js", "room.js", "renderer.js", "model.js",
     "illustration.js", "atmosphere.js", "travel-map.js", "travel-globe.js", "assets/travel-atlas.svg", "assets/travel-height.png",
     "life.json", "portrait.png", "assets/workshop-diorama.webp", "assets/workshop-diorama-760.webp", "assets/workshop-diorama.glb",
     "assets/roam-operator.webp", "assets/roam-operator.glb", "assets/vendor/three/LICENSE",

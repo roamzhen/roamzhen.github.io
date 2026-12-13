@@ -1,0 +1,223 @@
+/* The travel window is a brass instrument in the same dark timber as the desk. */
+.archive[data-room=trips] {
+  --room-case:#234a4b; --room-edge:#607d70; --room-shadow:#192e2b;
+  --room-accent:#346058; --room-ink:#233f3c; --pigment:#274c49;
+}
+.archive[data-room=trips] .window-casing {
+  background:repeating-linear-gradient(93deg,#edba600a 0 2px,#1b1a140f 3px 6px,transparent 8px 15px),
+    linear-gradient(147deg,#996549,#553829 29%,#372820 72%,#745035);
+  box-shadow:inset 0 0 0 2px #f3d6938c,inset 0 0 0 6px #221d1566,0 9px 26px #43271155;
+}
+.archive[data-room=trips] .window-casing::before { border-color:#d7b16aab; }
+.archive[data-room=trips] .window-view {
+  aspect-ratio:1.51;
+  box-shadow:0 0 0 2px #a17b44,0 0 0 3px #392312;
+}
+.archive[data-room=trips] .window-view::after {
+  box-shadow:inset 0 6px 20px #001a2066,inset 0 0 0 1px #efd59755;
+}
+.archive[data-room=trips] .window-sill {
+  background:linear-gradient(#cb9b5a,#805639 27%,#493124 65%,#31231e);
+  border-color:#442c21;
+}
+.trip-map-host {
+  container-type:inline-size;
+  --rail:66px;
+  --sea:#184848;
+  --rim:#d7ae70;
+  --ivory:#fff4cf;
+}
+.trip-map-host .trip-atlas { background:var(--sea); }
+.trip-chart {
+  position:absolute;
+  overflow:hidden;
+  inset:0 0 var(--rail);
+  isolation:isolate;
+}
+.trip-globe .trip-chart {
+  background:
+    radial-gradient(circle at 18px 18px,#ffdf9770 0 1px,transparent 1.3px) 0 0/117px 93px,
+    radial-gradient(circle at 43px 26px,#f6f5d552 0 .75px,transparent 1.2px) 0 0/67px 77px,
+    repeating-radial-gradient(circle at center,transparent 0 50px,#cbdbbe19 51px,transparent 52px),
+    radial-gradient(ellipse at 47% 34%,#53756b,#204e4e 56%,#0c2932);
+}
+.trip-map-host .trip-globe::before { display:none; }
+.trip-map-host .trip-globe-canvas { filter:drop-shadow(0 2px 3px #09171b75); }
+/* The graduation marks are behind the globe. They never obscure the coastline. */
+.trip-limb {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  aspect-ratio:1;
+  border-radius:50%;
+  pointer-events:none;
+  box-shadow:0 0 0 1px #392a1c,0 0 0 4px #e0c083,0 0 0 5px #906739,0 0 0 16px #422c1b,0 6px 35px 16px #001b2394;
+}
+.trip-limb::before,.trip-limb::after {
+  position:absolute;
+  content:"";
+  inset:-15px;
+  border-radius:50%;
+  background:conic-gradient(#cf9f54,#f9da96 11%,#9f713a 26%,#e6b96e 42%,#93643c 58%,#e0ac61 73%,#ffebae 83%,#cf9f54);
+  border:1px solid #ebc37c;
+  mask:radial-gradient(closest-side,transparent calc(100% - 15px),#000 calc(100% - 14px));
+}
+.trip-limb::after {
+  inset:-13px;
+  background:repeating-conic-gradient(#583f27 0 .38deg,transparent .38deg 10deg),
+    repeating-conic-gradient(#583f2799 0 .2deg,transparent .2deg 2deg);
+  border-color:#634828;
+  mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px) calc(100% - 5px),#0008 calc(100% - 5px));
+}
+.trip-map-host .trip-globe-labels::before { opacity:.09; }
+.trip-map-host .trip-pin-label {
+  border-radius:4px;
+  border-color:#a9783e;
+  color:#203b38;
+  background:#fff2d6;
+  box-shadow:0 1px 0 #7f552f,0 3px 5px #31251947;
+  padding:2px 6px;
+  letter-spacing:.03em;
+}
+.trip-map-host .trip-pin[data-below] .trip-pin-label { top:calc(50% + 11px); bottom:auto; }
+.trip-map-host .trip-pin[aria-pressed=true] .trip-pin-label {
+  background:#133f40;
+  border-color:#ffdf93;
+  color:var(--ivory);
+}
+.trip-map-host .trip-pin[aria-pressed=true]::before {
+  background:#bc441d;
+  box-shadow:0 0 0 5px #fbcb62,0 0 0 9px #fcce6377,0 1px 6px #261908;
+}
+.trip-map-host .trip-chart .trip-pin:focus-visible { outline:2px solid #81370e; outline-offset:0; }
+.trip-instruments {
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:var(--rail);
+  display:flex;
+  align-items:center;
+  gap:clamp(9px,2cqi,18px);
+  padding:0 clamp(10px,2.5cqi,21px);
+  color:var(--ivory);
+  background:linear-gradient(105deg,#31544e,#123c3d 58%,#213e3c);
+  border-top:1px solid var(--rim);
+  box-shadow:0 -2px 0 #23180863,inset 0 3px #1d3028,inset 0 4px #d1a66385;
+}
+.trip-instruments .trip-map-key,.trip-instruments .trip-map-controls {
+  position:static;
+  background:none;
+  color:inherit;
+  border:none;
+  box-shadow:none;
+  padding:0;
+}
+.trip-compass {
+  position:relative;
+  width:48px;
+  flex:none;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:repeating-conic-gradient(from -.55deg,#edd28c 0 1.4deg,transparent 1.4deg 10deg),#16353b;
+  border:2px solid var(--rim);
+  box-shadow:0 0 0 1px #0a2120,0 1px 0 2px #e8bc705e,inset 0 0 0 1px #674a29;
+}
+.trip-compass::before {
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:50%;
+  border:1px solid #b3955e;
+  background:repeating-conic-gradient(from -1deg,#c49b57 0 2deg,transparent 2deg 45deg),#183738;
+}
+.trip-compass::after {
+  content:"N";
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  background:#143437;
+  color:#fff0b9;
+  font:700 9px/1 Georgia,serif;
+}
+.trip-needle {
+  position:absolute;
+  inset:7px;
+  background:linear-gradient(90deg,#0000 47%,#062625 47% 53%,#0000 53%),linear-gradient(#ff6c36 50%,#eee5c5 50%);
+  clip-path:polygon(50% 0,68% 50%,50% 100%,32% 50%);
+}
+.trip-needle::after {
+  content:"";
+  position:absolute;
+  inset:40%;
+  border-radius:50%;
+  background:var(--rim);
+  border:1px solid #462913;
+}
+.trip-instruments .trip-map-key,.trip-course { line-height:1.45; min-width:0; }
+.trip-coordinate-title,.trip-distance {
+  color:var(--rim);
+  font-size:12px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.trip-coordinate,.trip-heading {
+  color:var(--ivory);
+  font:500 13px/1.55 ui-monospace,Menlo,monospace;
+  white-space:pre;
+}
+.trip-instruments .trip-map-key { max-width:30%; }
+.trip-course {padding-left:18px;border-left:1px solid #c4ac725c;}
+.trip-instruments .trip-map-controls {
+  margin-left:auto;
+  flex:none;
+  background:#0c2f2e99;
+  border:1px solid #cea15e99;
+  box-shadow:0 2px 2px #092b27;
+}
+.trip-instruments .trip-map-controls button {
+  min-width:42px;
+  min-height:40px;
+  padding:0 9px;
+  color:var(--ivory);
+}
+.trip-instruments .trip-map-controls button + button { border-color:#d2a85c55; }
+.trip-instruments .trip-map-controls button:enabled:hover { background:#bd96543d; }
+.trip-instruments .trip-map-controls button:focus-visible { outline:2px solid #ffeab0; outline-offset:-3px; }
+body[data-night] .trip-globe .trip-chart {
+  background:
+    radial-gradient(circle at 27px 19px,#ffe2a6 0 .75px,transparent 1.3px) 0 0/93px 143px,
+    radial-gradient(circle at 13px 31px,#f2efe699 0 .5px,transparent 1.1px) 0 0/53px 73px,
+    radial-gradient(ellipse at center,#254459,#142c3d 63%,#0a1823);
+}
+body[data-night] .trip-instruments { background:linear-gradient(105deg,#203c42,#102634 60%,#1e353a); }
+body[data-night] .trip-map-host .trip-pin::before { box-shadow:0 0 7px 2px #ffba5c85; }
+body[data-night] .trip-map-host .trip-pin:not([aria-pressed=true]) .trip-pin-label {
+  color:#f8e8bd; background:#142f39; border-color:#dcac69;
+}
+body[data-night] .trip-map-host .trip-atlas-world { filter:brightness(.79) saturate(.82); }
+@media(max-width:1050px) { .archive[data-room=trips] .window-view { aspect-ratio:1.22; } }
+@media(max-width:740px) { .archive[data-room=trips] .window-view { aspect-ratio:1.09; } }
+@container(max-width:560px) {
+  .trip-atlas { --rail:59px; }
+  .trip-instruments .trip-map-key { max-width:48%; }
+  .trip-course { display:none; }
+  .trip-compass { width:42px; }
+  .trip-instruments .trip-map-controls button { min-width:37px; min-height:37px; padding:0 8px; }
+}
+@container(max-width:376px) {
+  .trip-compass { width:38px; }
+  .trip-coordinate { font-size:12px; }
+  .trip-instruments .trip-map-controls button { min-width:35px; padding:0 6px; }
+  .trip-instruments .trip-map-key { max-width:53%; }
+}
+@container(max-width:327px) {
+  .trip-compass { display:none; }
+}
+@container(max-width:296px) {
+  .trip-coordinate { font-size:11px; }
+  .trip-instruments { padding:0 7px; gap:4px; }
+  .trip-instruments .trip-map-controls button { min-width:32px; }
+}

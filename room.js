@@ -41,7 +41,7 @@ function floorShadow(width, depth) {
 }
 
 export async function mount(room, { bytes, base }) {
-  const canvas = room.querySelector("canvas");
+  const canvas = room.querySelector("#room-canvas");
   const controls = room.closest(".room-frame").querySelector(".room-controls");
   const hint = document.querySelector("#room-instructions");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -94,7 +94,7 @@ export async function mount(room, { bytes, base }) {
 
   function draw(now) {
     frame = 0;
-    if (lost || document.hidden || !room.clientWidth || !room.clientHeight) return;
+    if (room.hasAttribute("data-interior") || lost || document.hidden || !room.clientWidth || !room.clientHeight) return;
     const immediate = reduced.matches;
     const active = visible && !immediate;
     const moving = Math.abs(nextYaw - yaw) + Math.abs(nextPitch - pitch) + Math.abs(nextNight - night) > 0.002;
@@ -243,7 +243,7 @@ export async function mount(room, { bytes, base }) {
   canvas.addEventListener("webglcontextlost", fallback);
   weather.observe(room, { attributeFilter: ["data-light"] });
   dimensions.observe(room);
-  intersection.observe(room);
+  intersection.observe(canvas);
   document.addEventListener("visibilitychange", syncMotion);
   reduced.addEventListener("change", syncMotion);
   resize();

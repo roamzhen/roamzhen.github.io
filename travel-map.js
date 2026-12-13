@@ -26,6 +26,73 @@ export function placePin(place, selectPlace) {
   return pin;
 }
 
+// Public Guangzhou city marker, shared across years even when filtered out.
+// This is a distance and initial bearing on a sphere, not a recorded journey.
+const home = { latitude: 23.13, longitude: 113.26 };
+const rad = Math.PI/180;
+function fromGuangzhou(lat, lon) {
+  const a = home.latitude*rad, b = lat*rad, dl = (lon-home.longitude)*rad;
+  const east = Math.sin(dl)*Math.cos(b);
+  const north = Math.cos(a)*Math.sin(b) - Math.sin(a)*Math.cos(b)*Math.cos(dl);
+  const dot = Math.sin(a)*Math.sin(b) + Math.cos(a)*Math.cos(b)*Math.cos(dl);
+  return {
+    km: Math.round(6371*Math.atan2(Math.hypot(east,north),dot)),
+    bearing: (360+Math.round(Math.atan2(east,north)/rad))%360,
+  };
+}
+
+// A common instrument rail for both renderers, outside the map's hit area.
+export function chartFrame(node, places) {
+  function part(name, host) {
+    const el = document.createElement("div");
+    el.className = name;
+    host.append(el);
+    return el;
+  }
+  const chart = part("trip-chart",node);
+  const rail = part("trip-instruments",node);
+  const compass = part("trip-compass",rail);
+  compass.setAttribute("aria-hidden","true");
+  const needle = part("trip-needle",compass);
+  const scale = part("trip-map-key",rail);
+  const title = part("trip-coordinate-title",scale);
+  const coordinate = part("trip-coordinate",scale);
+  const course = part("trip-course",rail);
+  const distance = part("trip-distance",course);
+  const heading = part("trip-heading",course);
+  const controls = part("trip-map-controls",rail);
+
+  function control(text,name,action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.title = name;
+    button.setAttribute("aria-label", name);
+    button.addEventListener("click",action);
+    controls.append(button);
+    return button;
+  }
+  function write(node, value) {
+    if(node.textContent !== value) node.textContent = value;
+  }
+  function read(point, selected) {
+    const lat = point.latitude;
+    const lon = Math.abs(point.longitude)<=180 ? point.longitude : ((point.longitude + 540) % 360) - 180;
+    const {km,bearing} = fromGuangzhou(lat,lon);
+    const degrees = (value, axis) => Math.abs(value).toFixed(2) + "°" + axis[Number(value<0)];
+    write(title,selected?.name || (places.length ? "视野中心" : "暂无到访地"));
+    write(coordinate,degrees(lat,"NS") + "  " + degrees(lon,"EW"));
+    const range = "距广州 " + km.toLocaleString("zh-CN") + " km";
+    const direction = km ? "初始方位 " + String(bearing).padStart(3,"0") + "°" : "广州原点";
+    write(distance,range);
+    write(heading,direction);
+    const reading = title.textContent + " · " + range + " · " + direction;
+    if(rail.title !== reading) rail.title = reading;
+    needle.style.transform = "rotate(" + (km ? bearing : 0) + "deg)";
+  }
+  return { chart, controls, control, read };
+}
+
 export function travelMap(places, selectPlace) {
   const fallback = flatMap(places, selectPlace);
   const node = document.createElement("div");
@@ -73,6 +140,7 @@ function flatMap(places, selectPlace) {
   map.className = "trip-atlas";
   map.setAttribute("role", "group");
   map.setAttribute("aria-label", "已到访地点地图");
+  const { chart, control, read } = chartFrame(map, places);
   const world = document.createElement("div");
   world.className = "trip-atlas-world";
   const land = new Image();
@@ -94,17 +162,6 @@ function flatMap(places, selectPlace) {
     world.append(pin);
     return pin;
   });
-  const controls = document.createElement("div");
-  controls.className = "trip-map-controls";
-  function control(text, name, action) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.setAttribute("aria-label", name);
-    button.addEventListener("click", action);
-    controls.append(button);
-    return button;
-  }
   function draw() {
     // Leave a small inset at the poles and the antimeridian so edge pins remain usable.
     const offset = (value) => Math.min(.03, Math.max(1 - zoom - .03, .5 - value * zoom));
@@ -113,6 +170,10 @@ function flatMap(places, selectPlace) {
     const top = offset(center[1]);
     world.style.left = left * 100 + "%";
     world.style.top = top * 100 + "%";
+    read(selected || {
+      longitude: ((.5-left)/zoom-.5)*360,
+      latitude: (.5-(.5-top)/zoom)*180,
+    },selected);
     const buckets = [];
     clusters.replaceChildren();
     pins.forEach((pin, i) => {
@@ -123,8 +184,8 @@ function flatMap(places, selectPlace) {
       pin.setAttribute("aria-pressed", String(places[i] === selected));
       if (!shown || places[i] === selected || zoom >= 32) return;
       const bucket = buckets.find((group) => Math.hypot(
-        (group.x - x) * zoom * (map.clientWidth || 520),
-        (group.y - y) * zoom * (map.clientHeight || 315),
+        (group.x - x) * zoom * (chart.clientWidth || 520),
+        (group.y - y) * zoom * (chart.clientHeight || 315),
       ) < 33);
       if (bucket) bucket.pins.push(pin);
       else buckets.push({ x, y, pins: [pin] });
@@ -152,10 +213,7 @@ function flatMap(places, selectPlace) {
   const more = control("+", "放大地图", () => { zoom *= 2; draw(); });
   const less = control("−", "缩小地图", () => { zoom /= 2; draw(); });
   control("全图", "返回世界全图", () => { zoom = 1; center = [.5, .5]; draw(); });
-  const key = document.createElement("span");
-  key.className = "trip-map-key";
-  key.textContent = places.length ? places.length + " 处已到访" : "暂无已标注的到访地";
-  map.append(world, controls, key);
+  chart.append(world);
   draw();
   requestAnimationFrame(draw);
   return {

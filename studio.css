@@ -49,7 +49,7 @@ svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColo
 .wordmark span span { display: block; margin-top: 5px; font-size: 10px; letter-spacing: .2em; }
 .topnav { display: flex; align-items: center; gap: 5px; }
 .topnav a { display: flex; align-items: center; gap: 7px; min-height: 39px; padding: 6px 13px; border-radius: 6px; white-space: nowrap; font-size: 14px; font-weight: 600; color: #514e3e; }
-.topnav a:hover { background: #e9e0ce; }
+.topnav a:not([aria-current]):hover { background: #e9e0ce; }
 .topnav [aria-current] { background: #e3e8da; color: #264031; }
 .edition { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #65825c; box-shadow: 0 0 0 3px #6e936320; flex: none; }
@@ -357,7 +357,8 @@ body[data-night] {
 body[data-night] :is(.topbar, .bottom, .section-head, .section-head p, .masthead h1, .masthead .eyebrow, .intro, .archive-head, .archive-head p, .archive-path, .archive-path .back, .edition) { color: #ffedc6; }
 body[data-night] .topbar { background: #182f35; }
 body[data-night] .topnav a { color: #f8e9c4; }
-body[data-night] .topnav a:is(:hover,[aria-current]) { background: #45645a; }
+body[data-night] .topnav a:not([aria-current]):hover { background: #38534d; }
+body[data-night] .topnav a:focus-visible { outline-color: #f2cd85; }
 body[data-night] .portrait-halo { filter: brightness(.75); }
 body[data-night] .window-art { filter: sepia(.15) brightness(.82); }
 body[data-night] .hero { box-shadow: 0 7px 0 #102125, 0 20px 54px #0919218f; }
