@@ -149,11 +149,19 @@ export function printingPress() {
     fill(116,790,728,3,'#bf965f');
     if(total) type((index+1)+'   /   '+total,480,835,43,brown);
   }
+  function enamel() {
+    frame(25,25,1550,910,brown,12);
+    frame(53,53,1494,854,brown,4);
+    type('葉 記 郵 局',800,465,289,jade);
+    type('R O A M   &   C O .     ·     C A N T O N',800,737,58,brown);
+    for (const x of [335,870]) fill(x,203,395,9,vermilion);
+    type('✦',800,209,109,vermilion);
+  }
   return (id,value)=>{
     sheet.width=id==='milestones'?960:1600;
     sheet.height=id==='works'?900:id==='milestones'?924:960;
     fill(0,0,sheet.width,sheet.height,paper);
-    ({works:cinema,books:accounts,study:book,milestones:placard})[id](value);
+    ({works:cinema,books:accounts,study:book,milestones:placard,mail:enamel})[id](value);
     return sheet;
   };
 }

@@ -18,6 +18,7 @@
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7M3 18l6-6m12 6-6-6"/></symbol>
     <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 19c2-5 7-9 13-12M5 14C4 7 10 4 20 4c0 8-4 14-12 13M9 19c4 1 9 0 11-4"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
     <symbol id="i-projects" viewBox="0 0 24 24"><path d="M4 5h16v12H4zM8 20l4-3 4 3M8 9h8m-8 4h5"/></symbol>
@@ -56,6 +57,7 @@
         <a href="#milestones" data-route="milestones"><svg><use href="#i-milestones"/></svg>里程碑</a>
         <a href="#trips" data-route="trips"><svg><use href="#i-trips"/></svg>旅途</a>
         <a href="#study" data-route="study"><svg><use href="#i-study"/></svg>书房</a>
+        <a href="#mail" data-route="mail"><svg><use href="#i-mail"/></svg>写信</a>
       </nav>
       <div class="edition"><button id="find" aria-label="搜索公开档案" aria-haspopup="dialog" aria-keyshortcuts="/" disabled><svg><use href="#i-find"/></svg><span>搜档案</span><kbd>/</kbd></button>
         <button class="mode-switch" id="mode-switch" type="button" aria-label="切换夜间灯光" aria-pressed="false"><svg><use href="#i-moon"/></svg></button>
@@ -78,7 +80,7 @@
       <div class="hero">
         <section class="room-frame" aria-label="工作室场景">
           <div class="room" id="room" data-light="day" data-arriving>
-            <img class="room-art" src="./assets/riverside.webp" alt="临江工作室，拱窗上有一座铜钟，书架旁挂着项目看板，桌上摆着账簿和地球仪。" width="1214" height="701" fetchpriority="high">
+            <img class="room-art" src="./assets/riverside.webp" alt="临江工作室，拱窗上有一座铜钟，书架旁挂着项目看板，桌上摆着账簿、信箱和地球仪。" width="1214" height="701" fetchpriority="high">
             <canvas id="room-canvas" aria-hidden="true"></canvas>
             <canvas id="desk-canvas" aria-hidden="true"></canvas>
             <button type="button" id="switch-view" hidden><svg aria-hidden="true"><use href="#i-home"/></svg><span>微缩全景</span></button>
@@ -87,6 +89,7 @@
             <a href="#milestones" class="hotspot spot-milestones" data-route="milestones"><svg><use href="#i-milestones"/></svg><span>里程碑</span></a>
             <a href="#trips" class="hotspot spot-trips" data-route="trips"><svg><use href="#i-trips"/></svg><span>旅行地图</span></a>
             <a href="#study" class="hotspot spot-study" data-route="study"><svg><use href="#i-study"/></svg><span>书房</span></a>
+            <a href="#mail" class="hotspot spot-mail" data-route="mail"><svg><use href="#i-mail"/></svg><span>写信</span></a>
             <button id="expand-room" aria-label="放大场景" title="放大场景" aria-pressed="false"><svg><use href="#i-expand"/></svg></button>
             <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <button class="model-retry" type="button" aria-label="重试加载工作室 3D 模型" hidden>重试 3D</button>
@@ -196,6 +199,7 @@
   </dialog>
   <footer class="bottom shell">
     <span><svg><use href="#i-leaf"/></svg> ROAM &amp; CO. <span class="caption-separator">/</span> 叶记经营所</span>
+    <a id="contact-email" href="mailto:roamzhen@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg> roamzhen@gmail.com</a>
     <span><svg><use href="#i-lock"/></svg> 公开记录经脱敏处理</span>
   </footer>
 </body>

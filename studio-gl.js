@@ -237,7 +237,7 @@ export async function createStudio(canvas,refresh) {
   gl.enable(gl.DEPTH_TEST);
   z.resize(2048,2048);
   // Reuse the clock and window, exchanging only the items on the worktop.
-  const tabletop=new Set(['ledger','earth','base','board']);
+  const tabletop=new Set(['ledger','earth','base','board','mailbox']);
   const clockOrigin=new Vector3(),handScale=new Vector3();
   function setRoom(id) {
     if(id===room)return;
@@ -257,7 +257,7 @@ export async function createStudio(canvas,refresh) {
       shadow.mat('model',obj.matrix);obj.draw();
     }
     paint.use();
-    paint.int('desk',['','works','books','milestones','study'].indexOf(id));
+    paint.int('desk',['','works','books','milestones','study','mail'].indexOf(id));
   }
   setRoom('');
   paint.use();paint.mat('lightVP',lightVP);

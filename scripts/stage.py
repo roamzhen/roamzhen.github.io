@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
+    "postbox.js",
     "riverside.js", "river-mesh.js", "quay.js", "boats.js", "dial.js", "ledger.js", "globe-stand.js",
     "studio-gl.js", "studio-light.js", "studio-view.js", "studio-worker.js", "assets/riverside.webp",
     "archive-models.js", "exhibit.js", "accounts.js", "mechanism.js", "screening.js", "reading-desk.js", "atlas.css",
@@ -27,7 +28,7 @@ FILES = (
     "assets/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
     "assets/vendor/three/examples/jsm/utils/SkeletonUtils.js",
     "assets/vendor/three/examples/jsm/tsl/display/BloomNode.js",
-    *(f"assets/window-{room}-{width}.webp" for room in ("works", "books", "spend", "milestones", "trips", "study") for width in (720, 1440)),
+    *(f"assets/window-{room}-{width}.webp" for room in ("works", "books", "spend", "milestones", "trips", "study", "mail") for width in (720, 1440)),
 )
 MONTH = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
 PUBLIC_PHOTO = re.compile(r"assets/(?:trips|projects)/[0-9a-f]{64}\.(?:jpg|png|webp)")

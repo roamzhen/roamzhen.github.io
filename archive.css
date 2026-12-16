@@ -435,7 +435,7 @@
 }
 .empty { padding: 14px; border-style: dashed; border-radius: 4px; color: var(--muted); font-size: 13px; }
 .text-action { border: 0; padding: 1px 6px; background: transparent; color: #845037; }
-.window-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+.window-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
 .window-link {
   display: grid;
   grid-template-columns: minmax(60px, .43fr) minmax(0, 1fr);
@@ -629,13 +629,12 @@ html:has(.archive-reader[open]) { overflow: hidden; }
   .window-link-label { padding-inline:7px; }
 }
 @media (min-width:741px) and (max-width:1160px) {
+  .window-nav { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .window-link { grid-template-columns: 1fr; gap:0; }
   .window-link-label { justify-content:center; }
   .window-link-label svg:last-child { display:none; }
 }
-@media(max-width:740px) {
-  .window-link:last-child { grid-column:1/-1; }
-}
+
 
 .trip-globe-labels[data-compass]::after {
   content:""; position:absolute; top:7%; right:7%; width:52px; height:52px;

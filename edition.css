@@ -325,3 +325,53 @@ body[data-night] .archive-panel {color:#352f24}
   .archive .archive-head .river {width:49%;bottom:28%;height:61%;opacity:.36}
   .archive-head p {font-size:13px}
 }
+
+/* The sixth window is a private correspondence card. */
+[data-route=mail], .archive[data-room=mail] {
+  --pigment:#864431;
+  --plate:url("./assets/window-mail-720.webp");
+}
+.spot-mail {left:49%;top:75%}
+.room[data-arriving] .spot-mail {left:62%;top:72%}
+.archive[data-room=mail] .river, .masthead .river[data-route=mail] {background-position:center 6%}
+.archive[data-room=mail] {--room-case:#723c2d;--room-edge:#b78153;--room-wash:#efe4c9}
+.archive[data-room=mail] .window-action {background:#803e2e;color:#fff4d6}
+.archive[data-room=mail] .archive-panel {
+  align-self:center;
+  padding:clamp(22px,2.4vw,36px);
+  border:1px solid #b89c70;
+  border-radius:6px;
+  background:linear-gradient(140deg,#fffbee,#f8edd3) padding-box;
+  box-shadow:inset 0 0 0 5px #fff9e7,inset 0 0 0 6px #bda07185,0 4px #ddc9a0,0 14px 25px #603e1d1f;
+}
+.archive[data-room=mail] .panel-heading {border-bottom:1px dashed #b9986d;padding-bottom:19px}
+.archive[data-room=mail] .panel-heading::after {
+  content:"葉";margin-left:auto;transform:rotate(7deg);background:#97432c;color:#fff2d2;
+  font:700 24px/1.25 var(--serif);padding:2px 5px;border:3px double #fff2d2;outline:1px solid #97432c;
+}
+.contact-recipient {margin:25px 0 5px;color:#654932;font:600 18px var(--serif);letter-spacing:.1em}
+.contact-address {
+  color:#284d42;font:600 clamp(18px,1.82vw,26px)/1.6 Georgia,serif;
+  overflow-wrap:anywhere;user-select:all;
+}
+.contact-address:hover, #contact-email:hover {text-decoration:underline;text-underline-offset:4px}
+.contact-actions {display:flex;gap:10px;margin-top:26px}
+.contact-actions > * {
+  display:flex;align-items:center;justify-content:center;min-height:44px;gap:12px;
+  padding:8px 14px;border-radius:5px;font-size:14px;font-weight:600;
+}
+.contact-compose {background:#305246;color:#fff6df;flex:1.3}
+.contact-copy {background:#fff9e8;color:#674b34;border:1px solid #be9e72;flex:1}
+.contact-actions > :hover {filter:brightness(.92)}
+.contact-feedback {min-height:21px;margin:6px 0 -10px;color:#365647;font-size:13px}
+.bottom {flex-wrap:wrap}
+#contact-email {display:inline-flex;align-items:center;gap:4px;font-size:13px;min-height:36px}
+@media(max-width:960px) { .topnav a svg {display:none} }
+@media(max-width:600px) {
+  #contact-email {order:-1;flex-basis:100%;justify-content:center}
+  .archive[data-room=mail] .window-action {left:10px;bottom:10px;padding:6px 9px;font-size:12px;min-height:33px}
+  .contact-recipient {margin-top:17px}
+  .contact-actions {margin-top:19px}
+}
+@media(max-width:460px) { .topnav a {padding-inline:2px;flex:1 0 auto} }
+@media(max-width:355px) { .topnav a {padding-inline:1px;font-size:11px} }

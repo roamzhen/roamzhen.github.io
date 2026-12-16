@@ -5,6 +5,7 @@ import { shop } from './quay.js';
 import { junk, sampan } from './boats.js';
 import { dial } from './dial.js';
 import { globeStand } from './globe-stand.js';
+import { mailbox } from './postbox.js';
 import { ledger } from './ledger.js';
 
 const gold='#cf994e', bright='#f1cb7b', black='#271e1c', brass='#936333';
@@ -263,6 +264,7 @@ export function buildWorld() {
   add('left',bookcase,at(-2.76,0,.65,.48));
   add('right',bookcase,at(2.76,0,.65,-.48));
   add('board',noticeboard,at(-1.668,1.924,.69,.21));
+  add('mailbox',g=>mailbox(g,false),at(.535,.818,1.475,-.16,.425));
   add('ledger',ledger,at(-.18,.819,1.598,-.055));
   add('base',globeStand,at(1.32,.812,1.463,-.2));
   add('earth',g=>g.ball(0,0,0,.345,.345,.345,'#ffffff',64),at(1.32,1.372,1.463));

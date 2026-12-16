@@ -93,7 +93,7 @@ function album(g) {
   }
 }
 
-function lamp(g) {
+export function lamp(g) {
   const x=-1.022, z=-.155;
   const jade="#2a6253", patina="#173c36";
   lathe(g,x,z,[
@@ -134,7 +134,7 @@ function lamp(g) {
   g.glow(x,.619,z+.108,.58,"#ffb246");
 }
 
-function tea(g) {
+export function tea(g) {
   const x=.806, z=.397;
   // Foot ring, porcelain saucer, flared bowl and the tea meniscus.
   lathe(g,x,z,[
@@ -161,7 +161,7 @@ function tea(g) {
   }
 }
 
-function letters(g) {
+export function letters(g) {
   const stack=[
     [.49,.36,.106,"#355048",-.14],
     [.47,.327,.064,"#80432d",.083],

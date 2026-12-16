@@ -184,6 +184,7 @@ void main(){
   if (inside) {
     vec3 lamp=vec3(-.90,1.29,1.35);
     if(desk==2) lamp=vec3(-.927,1.162,1.21);
+    if(desk==5) lamp=vec3(-.812,1.445,1.445);
     if(desk==4) lamp=vec3(-1.022,1.445,1.445);
     vec3 bulbs=bulb(lamp,N,V,metal+.05)+
       bulb(vec3(sign(pos.x)*1.63,2.685,1.04),N,V,metal+.13);
@@ -218,7 +219,7 @@ void main(){
     // Keep the film emulsion luminous. Paper retains the fold, shadow and local lamp colour.
     if(desk==1) col=printInk*.99+vec3(.024,.016,.005);
     else {
-      float crease=(desk==3)?0.:exp(-abs(uv.x-10.5)*113.);
+      float crease=(desk==3 || desk==5)?0.:exp(-abs(uv.x-10.5)*113.);
       vec3 vellum=printInk*(.95+.086*mottled-.18*crease);
       col=mix(vellum,col,.25)*mix(vec3(1.),vec3(1.,.96,.89),night);
       if(movingLeaf==1) col*=.80+.20*abs(dot(N,V));

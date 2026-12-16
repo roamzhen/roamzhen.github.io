@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Vector3, MathUtils, Raycaster, Matrix4 } from './assets/vendor/three/build/three.core.js';
 import { createStudio } from './studio-gl.js';
 
-// The overview and five inserts all use the same lens space and live scene.
+// The overview and six inserts all use the same lens space and live scene.
 // Each insert has a camera position, a look target, and a point for the paper tag.
 const views = [
   [null,[0,1.84,4.18],[0,1.796,0],null,54],
@@ -9,10 +9,12 @@ const views = [
   ['works',[-.81,1.77,2.93],[-1.63,1.89,.73],[-1.66,1.65,.8],39],
   ['milestones',[.32,2.03,2.04],[0,2.96,.15],[0,2.46,.24],44],
   ['trips',[.72,1.702,2.985],[1.37,1.34,1.47],[1.35,1.04,1.67],46],
-  ['books',[-.04,1.94,2.96],[-.157,.882,1.722],[-.19,.986,1.651],44]
+  ['books',[-.04,1.94,2.96],[-.157,.882,1.722],[-.19,.986,1.651],44],
+  ['mail',[.485,1.235,2.52],[.518,1.055,1.494],[.528,1.12,1.63],40]
 ];
 // Same window and daylight, with a close lens seated at each desk.
 const inserts={
+  mail:[[.18,1.64,3.38],[.04,1.326,1.60],41],
   works:[[0,1.64,3.48],[0,1.50,1.60],44],
   books:[[.02,2.465,2.73],[.028,.898,1.614],42.5],
   milestones:[[.055,1.735,3.54],[0,1.498,1.60],42],
@@ -180,7 +182,7 @@ export async function mountDesk(room, fail) {
     // Hit projected objects, including areas that are deliberately free of labels.
     let nearest=1,id=0;
     const objects=[[-2.76,1.87,.84,.79],[-1.668,1.92,.77,.69],[0,2.94,.2,.5],
-      [1.32,1.372,1.463,.49],[-.18,.91,1.73,.52],[-.91,1.31,1.35,.325]];
+      [1.32,1.372,1.463,.49],[-.18,.91,1.73,.52],[.53,1.047,1.5,.28],[-.91,1.31,1.35,.325]];
     objects.forEach(([px,py,pz,r],i)=>{
       pointer.set(px,py,pz).project(camera);
       const size=r*camera.projectionMatrix.elements[5]/camera.position.distanceTo(probe.set(px,py,pz));
@@ -198,7 +200,7 @@ export async function mountDesk(room, fail) {
     if(!drag){
       if(boardCard(e)){canvas.style.cursor='pointer';return;}
       const obj=hit(e);
-      canvas.style.cursor=obj===6?'pointer':obj?'zoom-in':index===4?'grab':index?'zoom-out':'grab';
+      canvas.style.cursor=obj===7?'pointer':obj?'zoom-in':index===4?'grab':index?'zoom-out':'grab';
       return;
     }
     if(e.pointerId!==drag.id)return;
@@ -216,7 +218,7 @@ export async function mountDesk(room, fail) {
       const card=boardCard(e);
       if(card){drag=null;card.open();return;}
       const i=hit(e);
-      if(i===6) document.querySelector('#lighting').click();
+      if(i===7) document.querySelector('#lighting').click();
       else if(i || index) focus(i);
     }
     drag=null;

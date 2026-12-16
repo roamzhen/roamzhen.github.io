@@ -13,6 +13,7 @@ const orbitLimit = 0.47;
 const normalHint = "点纸签打开档案";
 const orbitHint = "拖动换视角 · 点纸签";
 const locations = {
+  mail: [0.8, 1.1, 0.8],
   books: [-0.35, 1.35, 1.90],
   works: [-0.11, 1.99, -2.37],
   study: [-1.95, 1.92, -1.45],

@@ -24,6 +24,10 @@ const routes = {
     title: "书房", icon: "study", intro: "写成篇的文章，和随手记下的感悟。",
     panel: "文章与感悟", action: "翻阅文稿", scene: "暮色中的窗棂旁，油灯照亮了书架和摊开的笔记。",
   },
+  mail: {
+    title: "给我写信", icon: "mail", intro: "聊聊游戏、旅途，或是你最近在做的事。",
+    panel: "叶记经营所", action: "写邮件", scene: "临江的红信箱旁，灯下放着一封盖了火漆的信。",
+  },
 };
 const stages = ["设定", "样件", "内部可玩", "公开试玩"];
 const home = document.querySelector("#home");
@@ -69,6 +73,7 @@ function chineseMonth(period) {
 function currentRoute() {
   const fragment = location.hash.slice(1);
   if (fragment === "spend") return "books";
+  if (fragment === "guestbook") return "mail";
   return Object.hasOwn(routes, fragment) ? fragment : "now";
 }
 
@@ -230,6 +235,7 @@ function renderOverview() {
     overviewCard("milestones", "里程碑", reportCount ? reportCount + " 期阶段报告" : "阶段目标"),
     overviewCard("trips", "旅行地图", tripCount ? tripCount + " 篇手记" : hasTripPlan ? "行程草案" : "待记录"),
     overviewCard("study", "书房", data.study?.length ? data.study.length + " 篇文稿" : "文章与感悟"),
+    overviewCard("mail", "写信", "联系我"),
   );
 }
 
@@ -1138,12 +1144,16 @@ function renderRoute({ focus = false } = {}) {
   }
   setWindow(id, route);
   const updated = document.querySelector("#archive-date");
-  updated.hidden = !data;
+  updated.hidden = !data || id === "mail";
   if (data) {
     updated.dateTime = data.updated;
     updated.textContent = "档案更新于 " + data.updated;
   }
-  if (!data) archiveBody.replaceChildren(loadingMessage());
+  if (id === "mail") {
+    archiveBody.replaceChildren(contactCard);
+    presentDesk(id, {});
+  }
+  else if (!data) archiveBody.replaceChildren(loadingMessage());
   else if (id === "works") projectBoard();
   else if (id === "trips") travelJournal();
   else if (id === "books") ledger();
@@ -1194,7 +1204,41 @@ document.querySelector(".skip").addEventListener("click", (event) => {
   document.querySelector("#main").focus();
 });
 document.querySelector("#retry").addEventListener("click", loadData);
+const emailLink = document.querySelector("#contact-email");
+const contactCard = element("div", "contact-card");
+const address = element("a", "contact-address", emailLink.textContent.trim());
+address.href = emailLink.href;
+const actions = element("div", "contact-actions");
+const compose = element("a", "contact-compose", "写邮件");
+compose.href = address.href;
+compose.append(icon("arrow"));
+const copy = element("button", "contact-copy", "复制邮箱");
+const feedback = element("p", "contact-feedback");
+feedback.setAttribute("role", "status");
+let clearFeedback;
+copy.addEventListener("click", async () => {
+  clearTimeout(clearFeedback);
+  try {
+    await navigator.clipboard.writeText(address.textContent);
+    feedback.textContent = "邮箱地址已复制";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(address);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    feedback.textContent = "请手动复制上方邮箱地址";
+  }
+  clearFeedback = setTimeout(() => { feedback.textContent = ""; }, 3500);
+});
+actions.append(compose, copy);
+contactCard.append(
+  element("p", "contact-recipient", "叶振鹏  收"),
+  address, actions, feedback
+);
+
 windowAction.addEventListener("click", () => {
+  if (currentRoute() === "mail") return compose.click();
   if(exhibitItem?.open)return exhibitItem.open();
   panelTitle.focus({ preventScroll: true });
   panelTitle.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
