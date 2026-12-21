@@ -1,15 +1,24 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>叶记</title>
+  <title>Roam &amp; Co.</title>
   <style>
     body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #e8dcc4; color: #241c16; font-family: "Songti SC", "STSong", "SimSun", serif; }
     a { color: inherit; }
   </style>
 </head>
 <body>
-  <p><a href="/">回叶记</a></p>
+  <p><a href="/">Back to Roam &amp; Co.</a></p>
+  <script>
+    try {
+      if (localStorage.getItem("roam-language") === "zh") {
+        document.documentElement.lang = "zh-Hans";
+        document.title = "叶记";
+        document.querySelector("a").textContent = "回叶记";
+      }
+    } catch {}
+  </script>
 </body>
 </html>

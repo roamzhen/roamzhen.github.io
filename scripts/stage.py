@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    "postbox.js",
+    "i18n.js", "archive.en.json", "postbox.js",
     "riverside.js", "river-mesh.js", "quay.js", "boats.js", "dial.js", "ledger.js", "globe-stand.js",
     "studio-gl.js", "studio-light.js", "studio-view.js", "studio-worker.js", "assets/riverside.webp",
     "archive-models.js", "exhibit.js", "accounts.js", "mechanism.js", "screening.js", "reading-desk.js", "atlas.css",
@@ -152,6 +152,25 @@ def public_photos(public):
     })
 
 
+def translations(public):
+    """Never ship stale translations of records removed from the public archive."""
+    english = json.loads((ROOT / "archive.en.json").read_text(encoding="utf-8"))
+    active = {}
+
+    def visit(value):
+        if isinstance(value, dict):
+            for item in value.values():
+                visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+        elif isinstance(value, str) and value in english:
+            active[value] = english[value]
+
+    visit(public)
+    return json.dumps(active, ensure_ascii=False).encode()
+
+
 class PreviewHandler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".glb": "model/gltf-binary"}
 
@@ -159,6 +178,14 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         route = unquote(urlsplit(self.path).path)
         relative = "index.html" if route == "/" else route[1:]
         source = ROOT / relative
+        if relative == "archive.en.json" and source.is_file() and source.resolve() == source:
+            from io import BytesIO
+            payload = translations(json.loads((ROOT / "life.json").read_bytes()))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            return BytesIO(payload)
         allowed = relative in FILES
         if not allowed and PUBLIC_PHOTO.fullmatch(relative):
             public = json.loads((ROOT / "life.json").read_bytes())
@@ -218,6 +245,8 @@ def main():
         destination.parent.mkdir(parents=True, exist_ok=True)
         if filename == "life.json":
             destination.write_bytes(public_bytes)
+        elif filename == "archive.en.json":
+            destination.write_bytes(translations(public))
         else:
             shutil.copyfile(source, destination)
     previews = 0

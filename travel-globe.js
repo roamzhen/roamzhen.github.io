@@ -1,3 +1,4 @@
+import { en, t } from "./i18n.js";
 import {
   CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial,
   OrthographicCamera, Scene, SphereGeometry, SRGBColorSpace, Vector3,
@@ -232,7 +233,7 @@ export async function createGlobe(places, onSelect, fallback) {
   const canvas = document.createElement("canvas");
   canvas.className = "trip-globe-canvas";
   canvas.tabIndex = 0;
-  canvas.setAttribute("aria-label", "三维旅行地球，拖动或用方向键旋转");
+  canvas.setAttribute("aria-label", t("三维旅行地球，拖动或用方向键旋转"));
   const [svg, { geometry, radius, elevation }] = await Promise.all([
     fetch("./assets/travel-atlas.svg").then(response => {
       if (!response.ok) throw new Error("Missing travel atlas");
@@ -266,7 +267,7 @@ export async function createGlobe(places, onSelect, fallback) {
   const groups = new Map();
   const picker = document.createElement("dialog");
   picker.className = "trip-nearby";
-  picker.setAttribute("aria-label", "选择附近地点");
+  picker.setAttribute("aria-label", t("选择附近地点"));
   picker.addEventListener("click", event => {
     if (event.target === picker) picker.close();
   });
@@ -275,10 +276,10 @@ export async function createGlobe(places, onSelect, fallback) {
     const nearby = groups.get(place);
     if (!nearby || nearby.length === 1) return onSelect(place);
     const close = document.createElement("button");
-    close.textContent = "关闭";
+    close.textContent = t("关闭");
     close.onclick = () => picker.close();
     const heading = document.createElement("header");
-    heading.append("附近地点 · " + nearby.length, close);
+    heading.append((en ? "Nearby · " : "附近地点 · ") + nearby.length, close);
     picker.replaceChildren(heading);
     for (const item of nearby) {
       const button = document.createElement("button");
@@ -415,7 +416,7 @@ export async function createGlobe(places, onSelect, fallback) {
     }
     for (const { pin, place, x, y, nearby } of hits) {
       const count = nearby.length;
-      pin.setAttribute("aria-label", count > 1 ? place.name + "附近，选择 " + count + " 个地点之一" : place.name);
+      pin.setAttribute("aria-label", count > 1 ? en ? place.name + " · " + count + " nearby places" : place.name + "附近，选择 " + count + " 个地点之一" : place.name);
       pin.toggleAttribute("data-group", count > 1);
       pin.style.left = x + "px";
       pin.style.top = y + "px";
@@ -424,7 +425,7 @@ export async function createGlobe(places, onSelect, fallback) {
       if (pin.firstChild.textContent !== name) pin.firstChild.textContent = name;
       // Try both sides of each dot. Only the lettering consumes space here,
       // since the first pass already separated the pins themselves.
-      const half = place.name.length * 6.5 + extra.length * 4 + 9;
+      const half = place.name.length * (en ? 3.8 : 6.5) + extra.length * 4 + 9;
       const inset = y < 74 ? w*.11 : 6;
       const left = clamp(x, half + inset, w - half - inset);
       pin.style.setProperty("--offset", (left - x) + "px");

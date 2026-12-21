@@ -1,3 +1,4 @@
+import { t, en, count as quantity } from "./i18n.js";
 // Typeset a facsimile from the same public record (and image element) as the reader.
 // One reusable sheet; no per-frame canvas work or additional photo requests.
 const ink='#273731', vermilion='#a03d28', brown='#785031', jade='#28554c';
@@ -17,14 +18,16 @@ export function printingPress() {
   function type(text,x,y,size,color=ink,align='center',maxWidth=1580,weight=700) {
     c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';
     c.font=weight+' '+size+'px '+font;
-    c.fillText(text,x,y,maxWidth);
+    c.fillText(t(text),x,y,maxWidth);
   }
   function lines(text,size,width,limit) {
     c.font='bold '+size+'px '+font;
     const out=[];
     let line='';
-    for(const ch of (text || '').replace(/^### /gm,'').replace(/\s+/g,' ').trim()) {
-      if(c.measureText(line+ch).width>width) {
+    const clean=t(text || '').replace(/^### /gm,'').replace(/\s+/g,' ').trim();
+    const tokens=en ? clean.match(/\S+\s?/g) || [] : clean;
+    for(const ch of tokens) {
+      if(line && c.measureText((line+ch).trimEnd()).width>width) {
         if(out.length===limit-1) {line=line.slice(0,-1)+'…';break;}
         out.push(line);line='';
       }
@@ -35,7 +38,7 @@ export function printingPress() {
   }
   function heading(text,size,width,limit) {
     const rows=lines(text,size,width,limit);
-    if(rows.length<2)return rows;
+    if(en || rows.length<2)return rows;
     if(text.includes('、')) {
       const names=text.split('、');
       const breaks=names.slice(1).map((_,i)=>[names.slice(0,i+1).join('、')+'、', names.slice(i+1).join('、')]);
@@ -133,7 +136,7 @@ export function printingPress() {
       }
       if(rows.length)fill(x+383,345,2,409,'#bb805d');
       else type('本月暂无记录',x+400,505,52,brown);
-      type('共 '+rows.length+' 条'+(rows.length>n?' · 节选':''),x+106,831,46,brown,'left');
+      type(en ? quantity(rows.length,'条','entry','entries')+(rows.length>n?' · Sample':'') : '共 '+rows.length+' 条'+(rows.length>n?' · 节选':''),x+106,831,46,brown,'left');
       if(active)seal(x+644,828,91);
     }
   }

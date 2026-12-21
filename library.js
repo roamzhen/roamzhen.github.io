@@ -1,3 +1,4 @@
+import { t, english, count as quantity } from "./i18n.js";
 // Only the public JSON enters this index. Keep bookmarks local, without storing article text.
 const key = "roam-shelf-v1";
 const saved = new Set();
@@ -30,7 +31,7 @@ export function catalogue(data) {
       for (const block of entry.detail || entry.gallery || []) text.push(block.text, block.caption);
       for (const event of entry.events || []) text.push(event.date, event.place, event.note);
       result.push({section, entry, title:entry.title || entry.region, date:entry.period || entry.updated || "",
-        text:text.join(" ").toLowerCase()});
+        text:text.concat(text.map(english)).join(" ").toLowerCase()});
     }
   }
   return result.sort((a,b) => b.date.localeCompare(a.date));
@@ -56,17 +57,17 @@ export function initFinder({ records, read, element, icon }) {
       && terms.every(term => row.text.includes(term)));
     const first = terms[0];
     if (first) matches.sort((a,b) =>
-      Number(b.title.toLowerCase().includes(first)) - Number(a.title.toLowerCase().includes(first)));
+      Number(t(b.title).toLowerCase().includes(first)) - Number(t(a.title).toLowerCase().includes(first)));
     results.replaceChildren();
-    count.textContent = matches.length + " 条记录";
+    count.textContent = quantity(matches.length, "条记录", "entry", "entries");
     for (const row of matches) {
       const button = element("button", "match");
       button.type = "button";
       const item = row.entry;
       button.append(element("span","match-type",names[row.section]),
         element("strong","",row.title), element("time","",row.date), icon("arrow"));
-      const stops = [...new Set((item.events || []).map(event=>event.place))].join(" · ");
-      const summary = stops || item.summary || item.body || item.note;
+      const stops = [...new Set((item.events || []).map(event=>t(event.place)))].join(" · ");
+      const summary = stops || t(item.summary || item.body || item.note);
       if (summary) button.append(element("small","",summary.replace(/^### /gm,"")));
       button.onclick = () => { dialog.close(); read(row); };
       results.append(button);
@@ -83,6 +84,7 @@ export function initFinder({ records, read, element, icon }) {
   }
   function launch() {
     if (document.querySelector("dialog[open], .room-frame.expanded") || open.disabled) return;
+    for (const filter of filters.children) filter.textContent = t(names[filter.value]);
     input.value = "";
     scope = "all";
     render();

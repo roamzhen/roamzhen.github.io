@@ -1,11 +1,16 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eee5ce">
-  <meta name="description" content="叶记经营所。一人工作室的项目、财务、里程碑、旅途与文章。">
-  <title>叶记经营所 · ROAM &amp; CO.</title>
+  <meta name="description" data-zh-content="叶记经营所。一人工作室的项目、财务、里程碑、旅途与文章。" content="A one-person studio in Guangzhou. Projects, finances, milestones, travel and writing.">
+  <title>Roam &amp; Co. · Independent Studio</title>
+  <script>
+    try {
+      if (localStorage.getItem("roam-language") === "zh") document.documentElement.lang = "zh-Hans";
+    } catch {}
+  </script>
   <link rel="icon" type="image/png" href="./portrait.png">
   <link rel="stylesheet" href="./studio.css">
   <link rel="stylesheet" href="./archive.css">
@@ -43,24 +48,26 @@
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
   </svg>
 
-  <a class="skip" href="#main">跳到内容</a>
+  <a class="skip" href="#main" data-zh="跳到内容">Skip to content</a>
   <header class="topbar">
     <div class="shell header-inner">
-      <a href="#now" class="wordmark" data-route="now" aria-label="叶记经营所首页">
+      <a href="#now" class="wordmark" data-route="now" aria-label="Roam &amp; Co. home" data-zh-aria-label="叶记经营所首页">
         <span class="brand-icon"><svg><use href="#i-leaf"/></svg></span>
-        <span><b>ROAM &amp; CO.</b><span>叶记经营所</span></span>
+        <span><b>ROAM &amp; CO.</b><span data-zh="叶记经营所">Independent Studio</span></span>
       </a>
-      <nav class="topnav" aria-label="经营所">
-        <a href="#now" data-route="now" aria-current="page"><svg><use href="#i-home"/></svg>工作室</a>
-        <a href="#works" data-route="works"><svg><use href="#i-projects"/></svg>项目</a>
-        <a href="#books" data-route="books"><svg><use href="#i-books"/></svg>财务</a>
-        <a href="#milestones" data-route="milestones"><svg><use href="#i-milestones"/></svg>里程碑</a>
-        <a href="#trips" data-route="trips"><svg><use href="#i-trips"/></svg>旅途</a>
-        <a href="#study" data-route="study"><svg><use href="#i-study"/></svg>书房</a>
-        <a href="#mail" data-route="mail"><svg><use href="#i-mail"/></svg>写信</a>
+      <nav class="topnav" aria-label="Studio navigation" data-zh-aria-label="经营所">
+        <a href="#now" data-route="now" aria-current="page" data-zh="工作室"><svg><use href="#i-home"/></svg>Studio</a>
+        <a href="#works" data-route="works" data-zh="项目"><svg><use href="#i-projects"/></svg>Projects</a>
+        <a href="#books" data-route="books" data-zh="财务"><svg><use href="#i-books"/></svg>Finance</a>
+        <a href="#milestones" data-route="milestones" data-zh="里程碑"><svg><use href="#i-milestones"/></svg>Milestones</a>
+        <a href="#trips" data-route="trips" data-zh="旅途"><svg><use href="#i-trips"/></svg>Travel</a>
+        <a href="#study" data-route="study" data-zh="书房"><svg><use href="#i-study"/></svg>Library</a>
+        <a href="#mail" data-route="mail" data-zh="写信"><svg><use href="#i-mail"/></svg>Mail</a>
       </nav>
-      <div class="edition"><button id="find" aria-label="搜索公开档案" aria-haspopup="dialog" aria-keyshortcuts="/" disabled><svg><use href="#i-find"/></svg><span>搜档案</span><kbd>/</kbd></button>
-        <button class="mode-switch" id="mode-switch" type="button" aria-label="切换夜间灯光" aria-pressed="false"><svg><use href="#i-moon"/></svg></button>
+      <div class="edition">
+        <button type="button" id="language" aria-label="切换到中文" lang="zh-Hans">中文</button>
+        <button id="find" aria-label="Search the archive" data-zh-aria-label="搜索公开档案" aria-haspopup="dialog" aria-keyshortcuts="/" disabled><svg><use href="#i-find"/></svg><span data-zh="搜档案">Search</span><kbd>/</kbd></button>
+        <button class="mode-switch" id="mode-switch" type="button" aria-label="Switch to night" data-zh-aria-label="切换夜间灯光" aria-pressed="false"><svg><use href="#i-moon"/></svg></button>
       </div>
     </div>
   </header>
@@ -69,89 +76,89 @@
     <div id="home">
       <header class="masthead"><span class="river" aria-hidden="true"></span>
         <div>
-          <p class="eyebrow mast-label"><span></span> 广州 · 独立工作室</p>
-          <h1>叶记经营所<span class="seal" aria-hidden="true">叶记</span></h1>
-          <p class="intro">把人生当成一家小公司来经营。</p>
+          <p class="eyebrow mast-label" data-zh="广州 · 独立工作室"><span></span> Guangzhou · Independent studio</p>
+          <h1 data-zh="叶记经营所">Roam &amp; Co.<span class="seal" lang="zh-Hans" aria-hidden="true">叶记</span></h1>
+          <p class="intro" data-zh="把人生当成一家小公司来经营。">I run my life like a small business.</p>
         </div>
-        <nav id="figures" aria-label="经营概览"></nav>
-        <div class="period"><svg><use href="#i-calendar"/></svg><div><span>本期档案</span><strong id="current-period">2026 年 12 月</strong></div></div>
+        <nav id="figures" aria-label="Studio overview" data-zh-aria-label="经营概览"></nav>
+        <div class="period"><svg><use href="#i-calendar"/></svg><div><span data-zh="本期档案">Edition</span><strong id="current-period" data-zh="2026 年 12 月">December 2026</strong></div></div>
       </header>
 
       <div class="hero">
-        <section class="room-frame" aria-label="工作室场景">
+        <section class="room-frame" aria-label="Studio scene" data-zh-aria-label="工作室场景">
           <div class="room" id="room" data-light="day" data-arriving>
-            <img class="room-art" src="./assets/riverside.webp" alt="临江工作室，拱窗上有一座铜钟，书架旁挂着项目看板，桌上摆着账簿、信箱和地球仪。" width="1214" height="701" fetchpriority="high">
+            <img class="room-art" src="./assets/riverside.webp" alt="A riverside studio with a brass clock, project board, ledger, mailbox and globe." data-zh-alt="临江工作室，拱窗上有一座铜钟，书架旁挂着项目看板，桌上摆着账簿、信箱和地球仪。" width="1214" height="701" fetchpriority="high">
             <canvas id="room-canvas" aria-hidden="true"></canvas>
             <canvas id="desk-canvas" aria-hidden="true"></canvas>
-            <button type="button" id="switch-view" hidden><svg aria-hidden="true"><use href="#i-home"/></svg><span>微缩全景</span></button>
-            <a href="#books" class="hotspot spot-books" data-route="books"><svg><use href="#i-books"/></svg><span>财务账簿</span></a>
-            <a href="#works" class="hotspot spot-works" data-route="works"><svg><use href="#i-projects"/></svg><span>项目看板</span></a>
-            <a href="#milestones" class="hotspot spot-milestones" data-route="milestones"><svg><use href="#i-milestones"/></svg><span>里程碑</span></a>
-            <a href="#trips" class="hotspot spot-trips" data-route="trips"><svg><use href="#i-trips"/></svg><span>旅行地图</span></a>
-            <a href="#study" class="hotspot spot-study" data-route="study"><svg><use href="#i-study"/></svg><span>书房</span></a>
-            <a href="#mail" class="hotspot spot-mail" data-route="mail"><svg><use href="#i-mail"/></svg><span>写信</span></a>
-            <button id="expand-room" aria-label="放大场景" title="放大场景" aria-pressed="false"><svg><use href="#i-expand"/></svg></button>
+            <button type="button" id="switch-view" hidden><svg aria-hidden="true"><use href="#i-home"/></svg><span data-zh="微缩全景">Miniature</span></button>
+            <a href="#books" class="hotspot spot-books" data-route="books"><svg><use href="#i-books"/></svg><span data-zh="财务账簿">Ledger</span></a>
+            <a href="#works" class="hotspot spot-works" data-route="works"><svg><use href="#i-projects"/></svg><span data-zh="项目看板">Projects</span></a>
+            <a href="#milestones" class="hotspot spot-milestones" data-route="milestones"><svg><use href="#i-milestones"/></svg><span data-zh="里程碑">Milestones</span></a>
+            <a href="#trips" class="hotspot spot-trips" data-route="trips"><svg><use href="#i-trips"/></svg><span data-zh="旅行地图">Travel Map</span></a>
+            <a href="#study" class="hotspot spot-study" data-route="study"><svg><use href="#i-study"/></svg><span data-zh="书房">Library</span></a>
+            <a href="#mail" class="hotspot spot-mail" data-route="mail"><svg><use href="#i-mail"/></svg><span data-zh="写信">Mail</span></a>
+            <button id="expand-room" aria-label="Expand scene" data-zh-aria-label="放大场景" title="Expand scene" data-zh-title="放大场景" aria-pressed="false"><svg><use href="#i-expand"/></svg></button>
             <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <button class="model-retry" type="button" aria-label="重试加载工作室 3D 模型" hidden>重试 3D</button>
+            <button class="model-retry" type="button" aria-label="Retry loading the 3D studio" data-zh-aria-label="重试加载工作室 3D 模型" hidden data-zh="重试 3D">Retry 3D</button>
           </div>
           <div class="room-caption">
-            <span class="sill-name"><svg><use href="#i-home"/></svg> 岭南工作室</span>
-            <span id="room-instructions">点纸签打开档案</span>
+            <span class="sill-name" data-zh="岭南工作室"><svg><use href="#i-home"/></svg> Lingnan Studio</span>
+            <span id="room-instructions" data-zh="点纸签打开档案">Select a label to explore</span>
             <div class="sill-tools">
-              <div class="room-controls" id="room-controls" role="group" aria-label="工作室视角" hidden>
-                <button type="button" data-room-turn="-1" aria-label="向左转动" title="向左转动"><svg><use href="#i-left"/></svg></button>
-                <button type="button" data-room-reset aria-label="重置视角" title="重置视角"><svg><use href="#i-turn"/></svg></button>
-                <button type="button" data-room-turn="1" aria-label="向右转动" title="向右转动"><svg><use href="#i-right"/></svg></button>
+              <div class="room-controls" id="room-controls" role="group" aria-label="Studio view" data-zh-aria-label="工作室视角" hidden>
+                <button type="button" data-room-turn="-1" aria-label="Rotate left" data-zh-aria-label="向左转动" title="Rotate left" data-zh-title="向左转动"><svg><use href="#i-left"/></svg></button>
+                <button type="button" data-room-reset aria-label="Reset view" data-zh-aria-label="重置视角" title="Reset view" data-zh-title="重置视角"><svg><use href="#i-turn"/></svg></button>
+                <button type="button" data-room-turn="1" aria-label="Rotate right" data-zh-aria-label="向右转动" title="Rotate right" data-zh-title="向右转动"><svg><use href="#i-right"/></svg></button>
               </div>
-              <div id="desk-controls" class="room-controls" role="group" aria-label="临江工作室镜头" hidden>
-                <button type="button" data-desk="-1" aria-label="上一个物件" title="上一个物件"><svg><use href="#i-left"/></svg></button>
-                <button type="button" data-desk="0" aria-label="视角复位" title="视角复位"><svg><use href="#i-turn"/></svg></button>
-                <button type="button" data-desk="1" aria-label="下一个物件" title="下一个物件"><svg><use href="#i-right"/></svg></button>
+              <div id="desk-controls" class="room-controls" role="group" aria-label="Riverside studio camera" data-zh-aria-label="临江工作室镜头" hidden>
+                <button type="button" data-desk="-1" aria-label="Previous object" data-zh-aria-label="上一个物件" title="Previous object" data-zh-title="上一个物件"><svg><use href="#i-left"/></svg></button>
+                <button type="button" data-desk="0" aria-label="Reset view" data-zh-aria-label="视角复位" title="Reset view" data-zh-title="视角复位"><svg><use href="#i-turn"/></svg></button>
+                <button type="button" data-desk="1" aria-label="Next object" data-zh-aria-label="下一个物件" title="Next object" data-zh-title="下一个物件"><svg><use href="#i-right"/></svg></button>
               </div>
-              <button class="paper-switch" id="paper-switch" type="button" aria-controls="room" aria-pressed="false">收起纸签</button>
-              <button class="lighting" id="lighting" type="button" aria-pressed="false" aria-label="切换夜间灯光" title="切换夜间灯光"><svg><use href="#i-moon"/></svg></button>
+              <button class="paper-switch" id="paper-switch" type="button" aria-controls="room" aria-pressed="false" data-zh="收起纸签">Hide labels</button>
+              <button class="lighting" id="lighting" type="button" aria-pressed="false" aria-label="Switch to night" data-zh-aria-label="切换夜间灯光" title="Switch to night" data-zh-title="切换夜间灯光"><svg><use href="#i-moon"/></svg></button>
             </div>
           </div>
         </section>
 
         <aside class="operator" aria-labelledby="operator-title">
-          <div class="operator-top"><span class="operator-identity"><img src="./portrait.png" alt="" width="23" height="23">经营者</span><span class="operator-number">ROAM &amp; CO.</span></div>
+          <div class="operator-top"><span class="operator-identity" data-zh="经营者"><img src="./portrait.png" alt="" width="23" height="23">Founder</span><span class="operator-number">ROAM &amp; CO.</span></div>
           <div class="portrait-view" id="portrait-view">
             <span class="portrait-halo"></span><span class="portrait-ground"></span>
-            <img class="operator-poster" src="./assets/roam-operator.webp?v=classic-c04275e" alt="棕色短发、身穿绿外套的叶振鹏卡通形象" width="420" height="420">
+            <img class="operator-poster" src="./assets/roam-operator.webp?v=classic-c04275e" alt="Zhenpeng Ye in a green jacket with short brown hair" data-zh-alt="棕色短发、身穿绿外套的叶振鹏卡通形象" width="420" height="420">
             <canvas id="operator-canvas" aria-hidden="true"></canvas>
-            <button type="button" class="spin" id="spin" aria-label="转动经营者角色" title="转动角色" hidden><svg><use href="#i-turn"/></svg></button>
-            <button class="model-retry" type="button" aria-label="重试加载经营者 3D 模型" hidden>重试 3D</button>
+            <button type="button" class="spin" id="spin" aria-label="Rotate the founder" data-zh-aria-label="转动经营者角色" title="Rotate character" data-zh-title="转动角色" hidden><svg><use href="#i-turn"/></svg></button>
+            <button class="model-retry" type="button" aria-label="Retry loading the 3D character" data-zh-aria-label="重试加载经营者 3D 模型" hidden data-zh="重试 3D">Retry 3D</button>
           </div>
           <div class="operator-content">
-            <h2 id="operator-title">叶振鹏</h2>
-            <p class="operator-role">独立创作者 <span>·</span> 广州</p>
+            <h2 id="operator-title" data-zh="叶振鹏">Zhenpeng Ye</h2>
+            <p class="operator-role" data-zh="独立创作者 · 广州">Indie creator · Guangzhou</p>
             <div id="operator-update" class="dispatch">
-              <p class="eyebrow dispatch-label"><span></span> 工作室近况</p>
-              <p id="dispatch-copy">在做游戏，也在搭自己的工作室。</p>
+              <p class="eyebrow dispatch-label" data-zh="工作室近况"><span></span> Studio notes</p>
+              <p id="dispatch-copy" data-zh="在做游戏，也在搭自己的工作室。">Making games and building my own studio.</p>
             </div>
             <button type="button" class="report-link" id="report-link" hidden></button>
-            <a class="primary-button" href="#works" data-route="works">查看项目近况 <svg><use href="#i-arrow"/></svg></a>
+            <a class="primary-button" href="#works" data-route="works" data-zh="查看项目近况">See what’s new <svg><use href="#i-arrow"/></svg></a>
           </div>
         </aside>
       </div>
 
       <section id="workbench" aria-labelledby="workbench-title" hidden>
-        <div class="section-head"><h2 id="workbench-title">正在制作</h2><a href="#works" data-route="works">全部项目 <svg><use href="#i-arrow"/></svg></a></div>
+        <div class="section-head"><h2 id="workbench-title" data-zh="正在制作">In the Works</h2><a href="#works" data-route="works" data-zh="全部项目">All projects <svg><use href="#i-arrow"/></svg></a></div>
         <div id="productions"></div>
       </section>
 
       <section class="overview" aria-labelledby="overview-title">
-        <div class="section-head"><h2 id="overview-title">档案橱窗</h2><span id="stamp-total" title="只在当前浏览器记录打开过的栏目"></span><p id="overview-asof"></p></div>
+        <div class="section-head"><h2 id="overview-title" data-zh="档案橱窗">The Archive</h2><span id="stamp-total" title="Visits are saved in this browser only" data-zh-title="只在当前浏览器记录打开过的栏目"></span><p id="overview-asof"></p></div>
         <div id="overview-cards" class="overview-cards"></div>
-        <p id="data-error" role="status" hidden>公开档案暂时无法读取。<button class="text-action" id="retry" type="button">重试</button></p>
+        <p id="data-error" role="status" hidden data-zh="公开档案暂时无法读取。">The archive is temporarily unavailable.<button class="text-action" id="retry" type="button" data-zh="重试">Retry</button></p>
       </section>
-      <noscript><p>启用 JavaScript 后可浏览公开项目、财务、里程碑、旅途和书房。</p></noscript>
+      <noscript><p>Enable JavaScript to explore the studio and archives.</p></noscript>
     </div>
 
     <div id="archive" class="archive" hidden>
       <div class="archive-path">
-        <a class="back" href="#now" data-route="now"><svg><use href="#i-back"/></svg>回工作室</a>
+        <a class="back" href="#now" data-route="now" data-zh="回工作室"><svg><use href="#i-back"/></svg>Back to studio</a>
         <time id="archive-date" hidden></time>
       </div>
       <header class="archive-head"><span class="river" aria-hidden="true"></span>
@@ -164,8 +171,8 @@
             <div class="window-view">
               <div id="window-picture" class="window-picture"></div>
               <div class="ledger-leaves">
-                <a href="#books" aria-label="查看资金与收入"></a>
-                <a href="#spend" aria-label="查看开销"></a>
+                <a href="#books" aria-label="View funds and income" data-zh-aria-label="查看资金与收入"></a>
+                <a href="#spend" aria-label="View expenses" data-zh-aria-label="查看开销"></a>
               </div>
               <div class="window-light" aria-hidden="true"></div>
               <div class="window-dust" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -182,25 +189,25 @@
           <div id="archive-body"></div>
         </section>
       </div>
-      <nav id="window-nav" class="window-nav" aria-label="经营所橱窗"></nav>
+      <nav id="window-nav" class="window-nav" aria-label="Archive sections" data-zh-aria-label="经营所橱窗"></nav>
     </div>
   </main>
 
-  <dialog id="finder" aria-label="搜索公开档案">
+  <dialog id="finder" aria-label="Search the archive" data-zh-aria-label="搜索公开档案">
     <div class="query">
       <label class="query-field">
         <svg aria-hidden="true"><use href="#i-find"/></svg>
-        <input type="search" autocomplete="off" enterkeyhint="search" aria-label="关键词" placeholder="搜项目、地名、文章或年份">
+        <input type="search" autocomplete="off" enterkeyhint="search" aria-label="Keywords" data-zh-aria-label="关键词" placeholder="Search projects, places, writing or years" data-zh-placeholder="搜项目、地名、文章或年份">
       </label>
-      <button class="close-search" aria-label="关闭搜索">关闭</button>
+      <button class="close-search" aria-label="Close search" data-zh-aria-label="关闭搜索" data-zh="关闭">Close</button>
     </div>
-    <div class="scope-row"><div class="scopes" role="group" aria-label="筛选栏目"></div><output aria-live="polite"></output></div>
+    <div class="scope-row"><div class="scopes" role="group" aria-label="Filter by section" data-zh-aria-label="筛选栏目"></div><output aria-live="polite"></output></div>
     <div class="matches"></div>
   </dialog>
   <footer class="bottom shell">
-    <span><svg><use href="#i-leaf"/></svg> ROAM &amp; CO. <span class="caption-separator">/</span> 叶记经营所</span>
+    <span><svg><use href="#i-leaf"/></svg> ROAM &amp; CO. <span class="caption-separator">/</span> <span data-zh="叶记经营所">Guangzhou</span></span>
     <a id="contact-email" href="mailto:roamzhen@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg> roamzhen@gmail.com</a>
-    <span><svg><use href="#i-lock"/></svg> 公开记录经脱敏处理</span>
+    <span data-zh="公开记录经脱敏处理"><svg><use href="#i-lock"/></svg> Private details omitted</span>
   </footer>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { PerspectiveCamera, Vector3, MathUtils, Raycaster, Matrix4 } from './assets/vendor/three/build/three.core.js';
 import { createStudio } from './studio-gl.js';
 
@@ -65,11 +66,14 @@ export async function mountDesk(room, fail) {
     for(const [i,item] of labels.entries()) item.node.toggleAttribute('data-selected',index===i+1);
     if(index) room.removeAttribute('data-no-labels');
     const paper=document.querySelector('#paper-switch');
-    if(index){paper.setAttribute('aria-pressed','false');paper.textContent='收起纸签';}
-    reset.title=index?'回到全景':'视角复位';
-    reset.setAttribute('aria-label',reset.title);
-    hint.textContent=index===2?'点配图读项目 · 点空处返回':index===4?'拖动地球仪 · 点纸签看地图':index?'点纸签打开档案':'拖动环顾 · 点物件走近';
+    if(index){paper.setAttribute('aria-pressed','false');paper.textContent=t('收起纸签');}
+    describe();
     request();
+  }
+  function describe() {
+    reset.title=t(index?'回到全景':'视角复位');
+    reset.setAttribute('aria-label',reset.title);
+    hint.textContent=t(index===2?'点配图读项目 · 点空处返回':index===4?'拖动地球仪 · 点纸签看地图':index?'点纸签打开档案':'拖动环顾 · 点物件走近');
   }
   let slow=0, moving=false, lastPose=false;
   function composeInsert(ease) {
@@ -320,5 +324,5 @@ export async function mountDesk(room, fail) {
       return p.x>.095?1:-1;
     return 0;
   }
-  return {show,exhibit,filmButton,update(value){archive=value;world.update(value);}};
+  return {show,describe,exhibit,filmButton,update(value){archive=value;world.update(value);}};
 }

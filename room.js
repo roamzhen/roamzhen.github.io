@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import {
   Box3, CanvasTexture, MathUtils, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Scene,
   Vector3,
@@ -238,7 +239,7 @@ export async function mount(room, { bytes, base }) {
     room.dataset.motion = "off";
     room.dataset["3d"] = "off";
     controls.hidden = true;
-    hint.textContent = normalHint;
+    hint.textContent = t(normalHint);
   }
   renderer.onDeviceLost = fallback;
   canvas.addEventListener("webglcontextlost", fallback);
@@ -256,6 +257,6 @@ export async function mount(room, { bytes, base }) {
     room.dataset["3d"] = "on";
     room.dataset.backend = renderer.backend.isWebGPUBackend ? "webgpu" : "webgl2";
     controls.hidden = false;
-    hint.textContent = orbitHint;
+    hint.textContent = t(orbitHint);
   }
 }

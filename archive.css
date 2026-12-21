@@ -532,7 +532,7 @@ html:has(.archive-reader[open]) { overflow: hidden; }
   overflow-wrap: anywhere; white-space: pre-line;
 }
 .large-type .reader-page { font-size: 22px; }
-.reader-page > * + * { margin-top: 1em; }
+.reader-page > * + *, .project-intro > * + * { margin-top: 1em; }
 .reader-page .reader-meta { color: #925635; font-size: 14px; letter-spacing: .09em; }
 .reader-page h2 { margin: 8px 0 16px; font-size: clamp(30px, 4vw, 46px); line-height: 1.28; color: var(--room-ink); outline: none; }
 .reader-route { color: var(--room-ink); font-size: .85em; padding-bottom: 12px; border-bottom: 1px dashed #cbbea0; }
@@ -565,6 +565,53 @@ html:has(.archive-reader[open]) { overflow: hidden; }
 .project-gallery header h3 { margin-right: auto; font-size: clamp(16px, 3vw, 22px); overflow-wrap: anywhere; }
 .gallery-viewport { overflow: auto; max-height: 64dvh; }
 .gallery-viewport.zoomed img { width: 200%; max-height: none; touch-action: auto; }
+
+/* Full-width plates, with a shorter line length for continuous reading. */
+@media (min-width: 900px) {
+  .archive-reader { width: min(94vw, 1440px); max-height: 95dvh; }
+  .archive-reader:not(:has(figure)) { width: min(94vw, 1080px); }
+  .reader-page {
+    width: 92%; margin-block: clamp(24px, 3.5dvh, 42px);
+    font-size: clamp(19px, 1.45vw, 21px); line-height: 1.8;
+  }
+  .large-type .reader-page { font-size: 24px; }
+  .reader-page > :not(figure), .reader-page figcaption {
+    max-width: clamp(836px, 64vw, 924px); margin-inline: auto;
+  }
+  .reader-page figcaption { font-size: 16px; max-width: 58em; }
+  .reader-page .reader-meta { font-size: 15px; }
+  .reader-bar, .reader-footer { padding-inline: 4%; font-size: 15px; }
+  .archive-reader .archive-tag { font-size: 15px; padding-inline: 15px; }
+
+  /* Keep phone screens legible in one view. Pair the first with its brief. */
+  .reader-page > figure:not(.portrait-plate) .reader-image:not(.project-plate) {
+    width: min(100%, var(--photo-width, 100%));
+  }
+  .reader-page > figure:not(.portrait-plate) .reader-image img { width: 100%; }
+  .portrait-plate .reader-image { width: fit-content; }
+  .portrait-plate .reader-image img { width: auto; max-height: min(74dvh, 960px); }
+  .reader-page:has(> .project-intro + .portrait-plate) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start; column-gap: 4%; max-width: 1160px;
+  }
+  .reader-page:has(> .project-intro + .portrait-plate) > * { grid-column: 1 / -1; }
+  .reader-page:has(> .project-intro + .portrait-plate) > :is(.project-intro, .portrait-plate) {
+    grid-column: auto; min-width: 0;
+  }
+  .project-intro:has(+ .portrait-plate) { align-self: center; }
+  .project-intro + .portrait-plate { margin-block: 0; }
+  .project-intro + .portrait-plate img { max-height: min(72dvh, 880px); }
+
+  .project-gallery[open] {
+    display: flex; flex-direction: column;
+    width: 96vw; height: 96dvh; padding: 14px 18px;
+  }
+  .project-gallery figure { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .gallery-viewport { flex: 1; min-height: 0; max-height: none; background: #26362c; border-radius: 5px; }
+  .gallery-viewport:not(.zoomed) img { height: 100%; max-height: none; }
+  .gallery-viewport.portrait-plate.zoomed img { width: min(100%, 100dvh); margin: auto; }
+  .project-gallery figcaption { font-size: 16px; text-align: center; }
+}
 
 .reader-route summary { cursor: pointer; padding-block: 5px; font-weight: 650; }
 .reader-route ol { list-style: none; margin: 8px 0 0; padding: 0; }

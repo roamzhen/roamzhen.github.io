@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { Matrix4, Vector3, OrthographicCamera } from './assets/vendor/three/build/three.core.js';
 // Build meshes in a short-lived worker. Module workers don't inherit the page import map.
 async function buildWorld(details=false) {
@@ -106,7 +107,7 @@ function buildMaps(onChange) {
         ctx.strokeStyle='#a96f47';ctx.lineWidth=3;
         ctx.strokeRect(x+20,y+20,728,344);
         ctx.font='bold 74px "Songti SC",serif';
-        ctx.fillText("叶 记 经 营 所",x+80,y+174);
+        ctx.fillText(t("叶 记 经 营 所"),x+80,y+174,605);
         ctx.font='42px Georgia,serif';
         ctx.fillText(period.replace('-', '  /  '),x+84,y+279);
         ctx.fillStyle='#9e492e';ctx.fillRect(x+562,y+197,96,96);

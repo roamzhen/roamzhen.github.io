@@ -1,3 +1,4 @@
+import { en, t, count as quantity, initLanguage, loadEnglish } from "./i18n.js";
 import { bookmarked, catalogue, initFinder, readingShelf, toggleBookmark } from "./library.js";
 import { downloadModel } from "./model.js";
 import { travelMap, visitedPlaces } from "./travel-map.js";
@@ -51,7 +52,7 @@ let studioArchive;
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = t(text);
   return node;
 }
 
@@ -65,8 +66,10 @@ function icon(name) {
   return svg;
 }
 
-function chineseMonth(period) {
+const englishMonth = new Intl.DateTimeFormat("en", {year:"numeric", month:"long", timeZone:"UTC"});
+function displayMonth(period) {
   const [year, month] = period.split("-");
+  if (en) return englishMonth.format(Date.UTC(+year, +month-1));
   return year + " 年 " + Number(month) + " 月";
 }
 
@@ -95,7 +98,7 @@ function stampWindows(id) {
     card.querySelector(".window-stamp").hidden = !visitedRooms.has(card.dataset.route);
   }
   document.querySelector("#stamp-total").textContent = cards.length
-    ? "已探访 " + visitedRooms.size + " / " + cards.length : "";
+    ? (en ? "Visited " : "已探访 ") + visitedRooms.size + " / " + cards.length : "";
 }
 
 // Try a second resolution before hiding an unavailable illustration.
@@ -142,7 +145,7 @@ function overviewCard(id, label, value) {
   card.href = "#" + id;
   card.dataset.route = id;
   const title = element("span", "card-label");
-  title.append(icon(routes[id].icon), label);
+  title.append(icon(routes[id].icon), t(label));
   const art = element("img");
   art.alt = "";
   art.sizes = "(max-width: 580px) 46vw, (max-width: 1424px) 23vw, 320px";
@@ -151,7 +154,7 @@ function overviewCard(id, label, value) {
   art.loading = "lazy";
   protectArt(art);
   const stamp = element("span", "window-stamp");
-  stamp.append(icon(routes[id].icon), "已访");
+  stamp.append(icon(routes[id].icon), t("已访"));
   card.append(art, stamp, title, element("strong", "", value), icon("arrow"));
   return card;
 }
@@ -202,7 +205,7 @@ function makeOverview(inProgress) {
     if (photo) loadPhoto(cover, photo.src, fallback, true);
     else fallback();
     const track = element("span","track");
-    track.setAttribute("aria-label", "阶段 " + project.stage + " / " + stages.length);
+    track.setAttribute("aria-label", (en ? "Stage " : "阶段 ") + project.stage + " / " + stages.length);
     stages.forEach((_, i) => track.append(element("i",i < project.stage ? "done" : "")));
     tile.append(cover,element("strong","",project.title),element("span","status",stages[project.stage-1]),track);
     tile.onclick = () => openReader(project);
@@ -213,7 +216,7 @@ function makeOverview(inProgress) {
     period:data.period,
     places:visitedPlaces(data.trips),
     projects:projects.slice(0,3).map((p,i)=>({
-      title:p.title, stage:stages[p.stage-1], cover:desk.children[i].querySelector('img'),
+      title:t(p.title), stage:t(stages[p.stage-1]), cover:desk.children[i].querySelector('img'),
       open:()=>openReader(p)
     }))
   };
@@ -221,20 +224,20 @@ function makeOverview(inProgress) {
 }
 
 function renderOverview() {
-  document.querySelector("#current-period").textContent = chineseMonth(data.period);
-  document.querySelector("#dispatch-copy").textContent = data.dispatch;
-  document.querySelector("#overview-asof").textContent = "更新于 " + data.updated;
+  document.querySelector("#current-period").textContent = displayMonth(data.period);
+  document.querySelector("#dispatch-copy").textContent = t(data.dispatch);
+  document.querySelector("#overview-asof").textContent = (en ? "Updated " : "更新于 ") + data.updated;
   const tripCount = data.trips.filter((trip) => trip.status === "已到访").length;
   const hasTripPlan = data.trips.some((trip) => trip.status === "计划");
   const inProgress = data.projects.filter((project) => project.kind.startsWith("现案 · ")).length;
   const reportCount = (data.milestones || []).filter(item => item.kind === "阶段报告").length;
   makeOverview(inProgress);
   document.querySelector("#overview-cards").replaceChildren(
-    overviewCard("works", "项目看板", inProgress ? inProgress + " 个进行中" : data.projects.length + " 个在册"),
+    overviewCard("works", "项目看板", inProgress ? quantity(inProgress, "个进行中", "active", "active") : quantity(data.projects.length, "个在册", "listed", "listed")),
     overviewCard("books", "财务账簿", "资金与开销"),
-    overviewCard("milestones", "里程碑", reportCount ? reportCount + " 期阶段报告" : "阶段目标"),
-    overviewCard("trips", "旅行地图", tripCount ? tripCount + " 篇手记" : hasTripPlan ? "行程草案" : "待记录"),
-    overviewCard("study", "书房", data.study?.length ? data.study.length + " 篇文稿" : "文章与感悟"),
+    overviewCard("milestones", "里程碑", reportCount ? quantity(reportCount, "期阶段报告", "report") : "阶段目标"),
+    overviewCard("trips", "旅行地图", tripCount ? quantity(tripCount, "篇手记", "journal") : hasTripPlan ? "行程草案" : "待记录"),
+    overviewCard("study", "书房", data.study?.length ? quantity(data.study.length, "篇文稿", "piece") : "文章与感悟"),
     overviewCard("mail", "写信", "联系我"),
   );
 }
@@ -249,18 +252,19 @@ function selectTag(label, activate) {
 function projectCard(project, archived = false) {
   const card = element("article", "project-paper");
   const top = element("div", "paper-heading");
-  const badge = element("span", "paper-badge", project.kind.replace(/^(现案|旧案) · /, ""));
-  const date = element("p", "paper-date", (archived ? "最后记录于 " : "更新于 ") + chineseMonth(project.updated));
+  const badge = element("span", "paper-badge", t(project.kind).replace(/^(现案|旧案|Active|Archive) · /, ""));
+  const prefix = archived ? (en ? "Last entry " : "最后记录于 ") : (en ? "Updated " : "更新于 ");
+  const date = element("p", "paper-date", prefix + displayMonth(project.updated));
   if (archived) top.append(date, badge);
   else top.append(element("h4", "", project.title), badge);
   card.append(top);
   if (!archived) card.append(date);
   card.append(element("p", "project-summary", project.summary));
   if (archived) {
-    card.append(element("p", "project-archive-stage", "存案时阶段 · " + stages[project.stage - 1]));
+    card.append(element("p", "project-archive-stage", (en ? "Archived at · " : "存案时阶段 · ") + t(stages[project.stage - 1])));
   } else {
     const steps = element("ol", "project-steps");
-    steps.setAttribute("aria-label", "项目阶段");
+    steps.setAttribute("aria-label", t("项目阶段"));
     stages.forEach((stage, index) => {
       const step = element("li", index < project.stage ? "reached" : "", stage);
       if (index === project.stage - 1) step.setAttribute("aria-current", "step");
@@ -272,7 +276,7 @@ function projectCard(project, archived = false) {
   result.append(element(archived ? "h4" : "h5", "", "已验证的结果"), element("p", "", project.performance));
   card.append(result);
   const count = project.gallery?.filter(block => block.src).length;
-  const read = selectTag("阅读项目档案" + (count ? " · " + count + " 张配图" : "") + "　→", () => openReader(project));
+  const read = selectTag(t("阅读项目档案") + (count ? " · " + quantity(count, "张配图", "image") : "") + "　→", () => openReader(project));
   read.classList.add("reader-open");
   card.append(read);
   return card;
@@ -300,7 +304,7 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
   dialog.dataset.type = isTrip ? "trip" : "project";
   dialog.setAttribute("aria-labelledby", "reader-title");
   const bar = element("header", "reader-bar");
-  const back = selectTag("返回" + routes[currentRoute()].title, () => dialog.close());
+  const back = selectTag((en ? "Back to " : "返回") + t(routes[currentRoute()].title), () => dialog.close());
   const size = selectTag("大字", () => {
     size.setAttribute("aria-pressed", String(dialog.classList.toggle("large-type")));
   });
@@ -315,7 +319,7 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
   function updateMark() {
     const saved = bookmarked(list[index]);
     mark.setAttribute("aria-pressed",String(saved));
-    mark.replaceChildren(icon("mark"), saved ? "已收藏" : "收藏");
+    mark.replaceChildren(icon("mark"), en ? (saved ? "Saved" : "Save") : saved ? "已收藏" : "收藏");
   }
   const progress = element("div","read-progress");
   const updateProgress = () => {
@@ -356,14 +360,14 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
     const heading = element("h2", "", title);
     heading.id = "reader-title";
     heading.tabIndex = -1;
-    const date = chineseMonth(isTrip ? (active?.date ?? item.period) : (item.updated || item.period));
+    const date = displayMonth(isTrip ? (active?.date ?? item.period) : (item.updated || item.period));
     const type = isTrip ? "旅行手记" : item.kind;
     number.dataset.count = (i + 1) + " / " + list.length;
-    number.textContent = (collection?.label || (isTrip ? "旅途" : "项目")) + "  " + (i + 1) + " / " + list.length;
-    page.replaceChildren(element("p", "reader-meta", type + "　／　" + date), heading);
+    number.textContent = t(collection?.label || (isTrip ? "旅途" : "项目")) + "  " + (i + 1) + " / " + list.length;
+    page.replaceChildren(element("p", "reader-meta", t(type) + "　／　" + date), heading);
     const blocks = active ? photosForPlace(item, active) : (isTrip ? item.detail : item.gallery) || [];
     if (collection && !isTrip) {
-      for (const paragraph of item.body.split(/\n\s*\n/)) {
+      for (const paragraph of t(item.body).split(/\n\s*\n/)) {
         const section = paragraph.startsWith("### ");
         page.append(element(section ? "h3" : "p", "", section ? paragraph.slice(4) : paragraph));
       }
@@ -372,13 +376,13 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
       if (visits.length) {
         const route = element("details", "reader-route");
         const stops = [...new Set(visits.map(event => event.place))];
-        const label = stops.join(" · ");
-        route.append(element("summary", "", label + "　／　" + visits.length + " 条足迹"));
+        const label = stops.map(t).join(" · ");
+        route.append(element("summary", "", label + "　／　" + quantity(visits.length, "条足迹", "stop")));
         const timeline = element("ol");
         for (const event of visits) {
           const stop = element("li");
           if (event === active) stop.setAttribute("aria-current", "location");
-          stop.append(element("strong", "", event.place + " · " + event.date), element("p", "", event.note));
+          stop.append(element("strong", "", t(event.place) + " · " + event.date), element("p", "", event.note));
           timeline.append(stop);
         }
         route.append(timeline);
@@ -390,8 +394,10 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
     } else {
       page.append(element("p", "", item.summary));
       const result = element("section", "reader-result");
-      result.append(element("h3", "", stages[item.stage - 1] + " · 已验证的结果"), element("p", "", item.performance));
-      page.append(result);
+      result.append(element("h3", "", t(stages[item.stage - 1]) + " · " + t("已验证的结果")), element("p", "", item.performance));
+      const intro = element("div", "project-intro");
+      intro.append(...page.children, result);
+      page.append(intro);
     }
     const photos = blocks.filter(block => block.src);
     for (const block of blocks) {
@@ -403,7 +409,7 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
       const button = element("button", "reader-image");
       button.type = "button";
       const image = element("img");
-      image.alt = block.caption || title;
+      image.alt = t(block.caption || title);
       image.loading = "lazy";
       if (!isTrip) {
         button.classList.add("project-plate");
@@ -411,13 +417,18 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
         image.height = 900;
       }
       image.decoding = "async";
+      image.onload = () => {
+        figure.classList.toggle("portrait-plate", image.naturalHeight > image.naturalWidth);
+        // Limit enlargement of small travel photos exported from the original posts.
+        if (isTrip) figure.style.setProperty("--photo-width", image.naturalWidth * 1.5 + "px");
+      };
       function readPhoto() {
-        button.setAttribute("aria-label", "放大查看 · " + image.alt);
+        button.setAttribute("aria-label", (en ? "Enlarge · " : "放大查看 · ") + image.alt);
         button.replaceChildren(image);
         button.onclick = () => openGallery(title, photos, photos.indexOf(block));
         loadPhoto(image, block.src, () => {
-          button.textContent = "图片加载失败 · 点击重试";
-          button.setAttribute("aria-label", "重新加载 · " + image.alt);
+          button.textContent = t("图片加载失败 · 点击重试");
+          button.setAttribute("aria-label", (en ? "Reload · " : "重新加载 · ") + image.alt);
           button.onclick = readPhoto;
         }, true);
       }
@@ -426,12 +437,12 @@ function openReader(entry, isTrip = false, selectedEvent = null, collection = nu
       page.append(figure);
     }
     if (active) {
-      page.append(selectTag("阅读全文 · " + item.region, () => show(i, true)));
+      page.append(selectTag(t("阅读全文") + " · " + t(item.region), () => show(i, true)));
     }
     previous.disabled = i === 0;
     next.disabled = i === list.length - 1;
-    previous.textContent = previous.disabled ? "已是首篇" : "← " + (list[i-1].region || list[i-1].title);
-    next.textContent = next.disabled ? "已是末篇" : (list[i+1].region || list[i+1].title) + " →";
+    previous.textContent = previous.disabled ? t("已是首篇") : "← " + t(list[i-1].region || list[i-1].title);
+    next.textContent = next.disabled ? t("已是末篇") : t(list[i+1].region || list[i+1].title) + " →";
     dialog.scrollTop = 0;
     updateProgress();
     heading.focus({ preventScroll: true });
@@ -481,11 +492,12 @@ function openGallery(title, photos, start, onReturn) {
   counter.setAttribute("aria-live", "polite");
   controls.append(previous, counter, next);
   const viewport = element("div", "gallery-viewport");
+  image.onload = () => viewport.classList.toggle("portrait-plate", image.naturalHeight > image.naturalWidth);
   const zoom = selectTag("放大", () => {
     const expanded = viewport.classList.toggle("zoomed");
-    zoom.textContent = expanded ? "适应" : "放大";
+    zoom.textContent = expanded ? t("适应") : t("放大");
     viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-    viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) / 2;
+    viewport.scrollTop = viewport.classList.contains("portrait-plate") ? 0 : (viewport.scrollHeight - viewport.clientHeight) / 2;
   });
   header.insertBefore(zoom, close);
   viewport.append(image);
@@ -498,18 +510,19 @@ function openGallery(title, photos, start, onReturn) {
   function show(nextIndex) {
     index = Math.max(0, Math.min(photos.length - 1, nextIndex));
     const photo = photos[index];
-    viewport.classList.remove("zoomed");
-    zoom.textContent = "放大";
+    viewport.classList.remove("zoomed", "portrait-plate");
+    viewport.scrollTo(0, 0);
+    zoom.textContent = t("放大");
     zoom.disabled = false;
     missing.hidden = true;
     image.hidden = false;
-    image.alt = photo.caption || "项目配图";
+    image.alt = t(photo.caption || "项目配图");
     loadPhoto(image, photo.src, () => {
       zoom.disabled = true;
       image.hidden = true;
       missing.hidden = false;
     });
-    caption.textContent = photo.caption;
+    caption.textContent = t(photo.caption);
     counter.textContent = (index + 1) + " / " + photos.length;
     previous.disabled = index === 0;
     next.disabled = index === photos.length - 1;
@@ -543,10 +556,10 @@ function projectSection(label, meta) {
 }
 
 function projectGroup(label, description, projects) {
-  const group = projectSection(label, [description, projects.length + " 项"].filter(Boolean).join(" · "));
+  const group = projectSection(label, [t(description), quantity(projects.length, "项", "project")].filter(Boolean).join(" · "));
   const tags = element("div", "archive-tags project-tags");
   tags.setAttribute("role", "group");
-  tags.setAttribute("aria-label", "选择" + label);
+  tags.setAttribute("aria-label", (en ? "Select " : "选择") + t(label));
   const content = element("div");
   content.setAttribute("aria-live", "polite");
   const tabs = projects.map((project, index) => selectTag(project.title, () => showProject(index)));
@@ -565,13 +578,14 @@ function projectGroup(label, description, projects) {
 }
 
 function archivedProjects(projects) {
-  const group = projectSection("旧案", projects.length + " 项");
+  const group = projectSection("旧案", quantity(projects.length, "项", "project"));
   const directory = element("ul", "project-archive");
   for (const project of projects) {
     const item = element("li");
     const details = element("details");
     const summary = element("summary");
     summary.append(element("span", "", project.title), icon("down"));
+    details.open = restoring?.expanded.has(directory.children.length) ?? false;
     details.append(summary, projectCard(project, true));
     item.append(details);
     directory.append(item);
@@ -598,8 +612,8 @@ function displayProject(project) {
   galleryStrip = element("div","slide-controls");
   const left = selectTag("‹", () => show(index-1));
   const right = selectTag("›", () => show(index+1));
-  left.setAttribute("aria-label","上一幅配图");
-  right.setAttribute("aria-label","下一幅配图");
+  left.setAttribute("aria-label",t("上一幅配图"));
+  right.setAttribute("aria-label",t("下一幅配图"));
   left.hidden = right.hidden = photos.length < 2;
   cover.onkeydown = event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -615,7 +629,7 @@ function displayProject(project) {
     index = (i + photos.length) % photos.length;
     const photo = photos[index];
     const image = element("img");
-    image.alt = photo.caption || project.title;
+    image.alt = t(photo.caption || project.title);
     loadPhoto(image, photo.src, () => {
       if (!cover.contains(image)) return;
       cover.replaceChildren(element("span", "slide-error","配图加载失败，点击重试"));
@@ -632,10 +646,10 @@ function displayProject(project) {
     };
     presentDesk('works',{entry:project,image,index});
     cover.replaceChildren(image);
-    cover.setAttribute("aria-label", "放大查看 " + photo.caption);
-    label.textContent = (index+1) + " / " + photos.length + "　" + photo.caption;
+    cover.setAttribute("aria-label", (en ? "Enlarge " : "放大查看 ") + t(photo.caption));
+    label.textContent = (index+1) + " / " + photos.length + "　" + t(photo.caption);
   }
-  show(0);
+  show(restoring?.index ?? 0);
 }
 
 function projectBoard() {
@@ -660,7 +674,7 @@ function ledgerTable(rows) {
   const table = element("table", "ledger");
   const head = element("thead");
   const headingRow = element("tr");
-  for (const label of ["分类", "项目", "状态"]) {
+  for (const label of ["分类", en ? "Item" : "项目", "状态"]) {
     const field = element("th", "", label);
     field.scope = "col";
     headingRow.append(field);
@@ -717,8 +731,8 @@ function bindFolio(id,content,items) {
   read.type='button';
   read.setAttribute('aria-live','polite');
   read.onclick=()=>rows[current].click();
-  back.setAttribute('aria-label','上一篇');
-  next.setAttribute('aria-label','下一篇');
+  back.setAttribute('aria-label',t('上一篇'));
+  next.setAttribute('aria-label',t('下一篇'));
   back.hidden=next.hidden=total<2;
   strip.append(back,read,next);
   archiveWindow.querySelector('.folio-controls')?.remove();
@@ -746,7 +760,7 @@ function bindFolio(id,content,items) {
     const open=row.onclick;
     row.onclick=()=>{if(i!==current) turn(i);open();};
   });
-  turn(0);
+  turn(restoring?.index ?? 0);
 }
 
 function collection(id) {
@@ -763,7 +777,7 @@ function collection(id) {
   const content = element("div", "folio-list");
   content.setAttribute("aria-live", "polite");
   const controls = filters.map(([label, list], i) => {
-    const name = study && !i ? "选读" : label + " " + list.length;
+    const name = study && !i ? "选读" : t(label) + " " + list.length;
     return selectTag(name, () => show(i));
   });
   tabs.append(...controls);
@@ -783,17 +797,17 @@ function collection(id) {
       bindFolio(id,content,shelf.map(row=>row.entry));
       return;
     }
-    if (!list.length && !(readings.length && !index)) content.append(element("p", "empty", index ? "暂时没有公开的" + label + "。" :
+    if (!list.length && !(readings.length && !index)) content.append(element("p", "empty", index ? (en ? "No published " + t(label).toLowerCase() + " yet." : "暂时没有公开的" + label + "。") :
       study ? "书房还没有公开的文章和感悟。" : "尚未记录阶段目标和报告。"));
     for (const item of list) {
       const row = element("button", "folio-entry");
       row.type = "button";
       row.dataset.kind = item.kind;
       const meta = element("span", "folio-meta");
-      meta.append(element("span", "paper-badge", item.kind), chineseMonth(item.period));
+      meta.append(element("span", "paper-badge", item.kind), displayMonth(item.period));
       row.append(meta, element("strong", "", item.title), icon("arrow"));
       if (study || item.kind === "阶段报告") {
-        row.append(element("span", "folio-excerpt", item.body.replace(/^### /gm, "")));
+        row.append(element("span", "folio-excerpt", t(item.body).replace(/^### /gm, "")));
       }
       row.onclick = () => openReader(item, false, null, { list, label: study ? "书房" : "里程碑" });
       content.append(row);
@@ -828,11 +842,11 @@ function collection(id) {
     const meter = element("progress");
     meter.max = goals.length;
     meter.value = achieved;
-    meter.setAttribute("aria-label","目标达成进度");
-    score.append(icon("milestones"), "已达成 " + achieved + " / " + goals.length + " 项目标",meter);
+    meter.setAttribute("aria-label",t("目标达成进度"));
+    score.append(icon("milestones"), en ? achieved + " / " + goals.length + " goals met" : "已达成 " + achieved + " / " + goals.length + " 项目标",meter);
     archiveBody.prepend(score);
   }
-  show(study ? Math.max(0, filters.findIndex(([label])=>label===studyView)) : 0);
+  show(study ? Math.max(0, filters.findIndex(([label])=>label===studyView)) : Math.max(0, restoring?.filter ?? 0));
 }
 
 function ledger() {
@@ -851,7 +865,7 @@ function ledger() {
   const label = element("label", "", "账期");
   const select = element("select");
   for (const report of reports) {
-    const option = element("option", "", chineseMonth(report.period));
+    const option = element("option", "", displayMonth(report.period));
     option.value = report.period;
     select.append(option);
   }
@@ -863,8 +877,8 @@ function ledger() {
   const arrows = element("div", "period-pager");
   const earlier = selectTag("‹", () => turnPeriod(1));
   const later = selectTag("›", () => turnPeriod(-1));
-  earlier.setAttribute("aria-label", "上一个账期");
-  later.setAttribute("aria-label", "下一个账期");
+  earlier.setAttribute("aria-label", t("上一个账期"));
+  later.setAttribute("aria-label", t("下一个账期"));
   function turnPeriod(step) {
     select.selectedIndex += step;
     select.dispatchEvent(new Event("change"));
@@ -875,19 +889,19 @@ function ledger() {
   const content = element("div", "report-content");
   content.setAttribute("aria-live", "polite");
   const privacy = element("p", "archive-note");
-  privacy.append(icon("lock"), "金额与流水保留在私人账簿");
+  privacy.append(icon("lock"), t("金额与流水保留在私人账簿"));
 
   function showPeriod() {
     const report = reports.find((entry) => entry.period === select.value);
     const count = report?.rows.length || 0;
     earlier.disabled = select.selectedIndex >= reports.length - 1;
     later.disabled = select.selectedIndex <= 0;
-    summary.textContent = count ? count + " 条记录" : "";
+    summary.textContent = count ? quantity(count, "条记录", "entry", "entries") : "";
     const pages=[data.finance,data.expenses].map(source=>source.find(r=>r.period===select.value)?.rows || []);
     presentDesk('books',{period:select.value,pages,expenses});
     for (const [i, rows] of pages.entries()) {
       const n = rows.length;
-      tabs.children[i].textContent = (i ? "开销" : "资金与收入") + " " + n;
+      tabs.children[i].textContent = t(i ? "开销" : "资金与收入") + " " + n;
     }
     if (!count) {
       content.replaceChildren(element("p", "empty", report ? "这个月暂时没有公开记录。" : "暂时没有公开账期。"));
@@ -909,21 +923,21 @@ function tripCard(trip, selectedEvent = null, group = null) {
   card.type = "button";
   const stamp = element("span", "postcard-stamp");
   stamp.dataset.status = trip.status;
-  stamp.append(icon("pin"), trip.status);
+  stamp.append(icon("pin"), t(trip.status));
   const top = element("span", "postcard-heading");
   const heading = element("span");
   heading.append(element("span", "postcard-title", trip.region),
-    element("span", "paper-date", chineseMonth(selectedEvent?.date ?? trip.period)));
+    element("span", "paper-date", displayMonth(selectedEvent?.date ?? trip.period)));
   top.append(heading, stamp);
   const images = photosForPlace(trip, selectedEvent);
   const count = images.length;
   if (count) {
     const strip = element("img", "trip-strip");
     loadPhoto(strip, images[0].src, () => strip.remove());
-    strip.alt = images[0].caption;
+    strip.alt = t(images[0].caption);
     card.append(strip);
   }
-  const action = (trip.status === "已到访" ? "阅读游记" : "查看计划") + (count ? " · " + count + " 张配图" : "");
+  const action = t(trip.status === "已到访" ? "阅读游记" : "查看计划") + (count ? " · " + quantity(count, "张配图", "image") : "");
   card.append(top);
   if (!selectedEvent || trip.events.length === 1) card.append(element("span", "postcard-note", trip.note));
   card.append(element("span", "postcard-action", action + "　→"));
@@ -937,7 +951,7 @@ function travelJournal() {
   ))].sort().reverse();
   const yearField = element("label","trip-place-field","年份");
   const year = element("select");
-  year.append(new Option("历年",""));
+  year.append(new Option(t("历年"),""));
   years.forEach(y=>year.append(new Option(y,y)));
   year.value = tripYear;
   yearField.append(year);
@@ -958,8 +972,8 @@ function travelJournal() {
   });
   const placeField = element("label", "trip-place-field", "到访地点");
   const placePicker = element("select");
-  placePicker.append(element("option", "", "全部地点"));
-  places.forEach((place) => placePicker.append(element("option", "", place.name)));
+  placePicker.append(new Option(t("全部地点"), ""));
+  places.forEach(place => placePicker.append(new Option(place.name, place.key)));
   placePicker.addEventListener("change", () => choosePlace(places[placePicker.selectedIndex - 1] ?? null));
   placeField.append(placePicker);
   placeField.hidden = !places.length;
@@ -977,22 +991,24 @@ function travelJournal() {
         return;
       }
       const visits = entries.filter(t => t.status === "已到访" && t.events?.length);
-      const counter = element("div", "trip-count", places.length + " 处足迹　·　" + visits.length + " 篇手记");
+      const counter = element("div", "trip-count", quantity(places.length, "处足迹", "place") + " · " + quantity(visits.length, "篇手记", "journal"));
       const preview = element("div", "travel-sample");
       const sample = trip => {
         const event = tripYear && trip.events.some(stop => !inYear(stop))
           ? trip.events.find(inYear) : null;
         return tripCard(trip, event, visits);
       };
-      let position = 0;
+      let position = restoring?.sample ?? 0;
       const draw = selectTag("换一张", () => {
         position = (position + 1 + Math.floor(Math.random() * (visits.length - 1))) % visits.length;
         preview.replaceChildren(sample(visits[position]));
+        preview.dataset.sample = position;
       });
       draw.hidden = visits.length <= 1;
       counter.append(draw);
       preview.setAttribute("aria-live", "polite");
       preview.append(sample(visits[position]));
+      preview.dataset.sample = position;
       panel.replaceChildren(counter, preview);
       return;
     }
@@ -1014,14 +1030,15 @@ function travelJournal() {
     if (visits.length > 1) {
       const field = element("label", "trip-place-field", "到访记录");
       const picker = element("select");
-      visits.forEach(({ event }) => picker.append(element("option", "", event.date + " · " + event.note)));
+      visits.forEach(({ event }) => picker.append(element("option", "", event.date + " · " + t(event.note))));
+      picker.selectedIndex = restoring?.visit ?? 0;
       picker.addEventListener("change", () => showVisit(picker.selectedIndex));
       field.append(picker);
       timeline.append(field);
     }
     timeline.append(record);
     panel.replaceChildren(timeline);
-    showVisit(0);
+    showVisit(restoring?.visit ?? 0);
   }
 
   const extras = element("div", "trip-extras");
@@ -1033,18 +1050,18 @@ function travelJournal() {
     if (!trips.length) continue;
     const details = element("details");
     const picker = element("select");
-    picker.setAttribute("aria-label", label);
-    trips.forEach((trip) => picker.append(element("option", "", trip.region + " · " + trip.period)));
+    picker.setAttribute("aria-label", t(label));
+    trips.forEach((trip) => picker.append(element("option", "", t(trip.region) + " · " + trip.period)));
     const card = element("div");
     card.append(tripCard(trips[0], null, trips));
     picker.addEventListener("change", () => card.replaceChildren(tripCard(trips[picker.selectedIndex], null, trips)));
-    details.append(element("summary", "", label + " · " + trips.length + " 项"), picker, card);
+    details.append(element("summary", "", t(label) + " · " + quantity(trips.length, "项", "trip")), picker, card);
     extras.append(details);
   }
   const filters = element("div","trip-filters");
   filters.append(yearField,placeField);
   archiveBody.replaceChildren(filters, panel, extras);
-  choosePlace(null);
+  choosePlace(places.find(place => place.key === restoring?.place) ?? null);
 }
 
 function windowLinks() {
@@ -1063,7 +1080,7 @@ function windowLinks() {
     art.src = `./assets/window-${id}-720.webp`;
     protectArt(art);
     const label = element("span", "window-link-label");
-    label.append(icon(route.icon), route.title, icon("arrow"));
+    label.append(icon(route.icon), t(route.title), icon("arrow"));
     link.append(art, label);
     windowNav.append(link);
   }
@@ -1075,7 +1092,7 @@ function setWindow(id, route) {
   archive.dataset.art = artId;
   archive.dataset.room = id;
   document.querySelector("#archive-icon").replaceChildren(icon(route.icon));
-  archiveTitle.textContent = route.title;
+  archiveTitle.textContent = t(route.title);
   const intro = document.querySelector("#archive-intro");
   const hints = {
     works: "点银幕放大配图，用左右箭头换片。",
@@ -1086,15 +1103,15 @@ function setWindow(id, route) {
   intro.replaceChildren(element("span","archive-description",route.intro));
   if(hints[id])intro.append(element("span","archive-hint",hints[id]));
   document.querySelector("#panel-icon").replaceChildren(icon(route.icon));
-  panelTitle.textContent = route.panel;
-  windowAction.querySelector("span").textContent = route.action;
+  panelTitle.textContent = t(route.panel);
+  windowAction.querySelector("span").textContent = t(route.action);
   if (id === "trips") {
     document.querySelector("#window-picture").replaceChildren();
     return;
   }
 
   const art = element("img", "window-art");
-  art.alt = artId === "spend" ? "江边果摊上，摊主正把鲜果包好。" : route.scene;
+  art.alt = t(artId === "spend" ? "江边果摊上，摊主正把鲜果包好。" : route.scene);
   art.width = 1440;
   art.height = 960;
   art.sizes = "(max-width: 740px) 94vw, (max-width: 1120px) 57vw, 800px";
@@ -1116,7 +1133,7 @@ function loadingMessage() {
 
 function renderRoute({ focus = false } = {}) {
   document.querySelectorAll(".project-gallery[open], .archive-reader[open], #finder[open]").forEach(dialog => dialog.close());
-  desk?.show(false);
+  if (!restoring) desk?.show(false);
   exhibitItem=undefined;
   archive.removeAttribute("data-readable");
   windowAction.removeAttribute("aria-label");
@@ -1132,7 +1149,9 @@ function renderRoute({ focus = false } = {}) {
   stampWindows(id);
   home.hidden = id !== "now";
   archive.hidden = id === "now";
-  document.title = id === "now" ? "叶记经营所 · ROAM & CO." : route.title + " · 叶记经营所";
+  document.title = id === "now"
+    ? (en ? "Roam & Co. · Independent Studio" : "叶记经营所 · ROAM & CO.")
+    : t(route.title) + " · " + t("叶记经营所");
   for (const link of document.querySelectorAll(".topnav [data-route], .window-nav [data-route]")) {
     if (link.dataset.route === id) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -1147,7 +1166,7 @@ function renderRoute({ focus = false } = {}) {
   updated.hidden = !data || id === "mail";
   if (data) {
     updated.dateTime = data.updated;
-    updated.textContent = "档案更新于 " + data.updated;
+    updated.textContent = (en ? "Archive updated " : "档案更新于 ") + data.updated;
   }
   if (id === "mail") {
     archiveBody.replaceChildren(contactCard);
@@ -1166,7 +1185,7 @@ async function loadData() {
   document.querySelector("#data-error").hidden = true;
   renderRoute();
   try {
-    const response = await fetch("./life.json", { cache: "no-cache" });
+    const [response] = await Promise.all([fetch("./life.json", { cache: "no-cache" }), loadEnglish()]);
     if (!response.ok) throw new Error("HTTP " + response.status);
     data = await response.json();
     records = catalogue(data);
@@ -1220,14 +1239,14 @@ copy.addEventListener("click", async () => {
   clearTimeout(clearFeedback);
   try {
     await navigator.clipboard.writeText(address.textContent);
-    feedback.textContent = "邮箱地址已复制";
+    feedback.textContent = t("邮箱地址已复制");
   } catch {
     const range = document.createRange();
     range.selectNodeContents(address);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    feedback.textContent = "请手动复制上方邮箱地址";
+    feedback.textContent = t("请手动复制上方邮箱地址");
   }
   clearFeedback = setTimeout(() => { feedback.textContent = ""; }, 3500);
 });
@@ -1253,7 +1272,7 @@ const paperSwitch = document.querySelector("#paper-switch");
 paperSwitch.addEventListener("click", () => {
   const hidden = room.toggleAttribute("data-no-labels");
   paperSwitch.setAttribute("aria-pressed", String(hidden));
-  paperSwitch.textContent = hidden ? "显示纸签" : "收起纸签";
+  paperSwitch.textContent = hidden ? t("显示纸签") : t("收起纸签");
 });
 const switches = [document.querySelector("#lighting"), document.querySelector("#mode-switch")];
 function applyLighting(night) {
@@ -1262,11 +1281,12 @@ function applyLighting(night) {
   document.querySelector('meta[name="theme-color"]').content = night ? "#182f35" : "#fff9e8";
   for (const button of switches) {
     button.setAttribute("aria-pressed", String(night));
-    button.title = night ? "切换日间灯光" : "切换夜间灯光";
+    button.title = night ? t("切换日间灯光") : t("切换夜间灯光");
     button.setAttribute("aria-label", button.title);
     button.querySelector("use").setAttribute("href", night ? "#i-sun" : "#i-moon");
   }
 }
+initLanguage(changeLanguage);
 try { applyLighting(localStorage.getItem("roam-light") === "night"); } catch { applyLighting(false); }
 for (const button of switches) button.addEventListener("click", () => {
   applyLighting(room.dataset.light !== "night");
@@ -1279,7 +1299,7 @@ function expandRoom(on) {
   const frame = document.querySelector(".room-frame");
   frame.classList.toggle("expanded",on);
   expand.setAttribute("aria-pressed",String(on));
-  expand.title = on ? "退出放大" : "放大场景";
+  expand.title = on ? t("退出放大") : t("放大场景");
   expand.setAttribute("aria-label",expand.title);
   document.querySelectorAll(".skip, .topbar, .masthead, .operator, #workbench, .overview, .bottom").forEach(node => { node.inert = on; });
 }
@@ -1296,7 +1316,7 @@ function loadVisibleModel(container, module, path, priority = "auto") {
 
   async function load() {
     retry.disabled = true;
-    retry.textContent = "正在加载…";
+    retry.textContent = t("正在加载…");
     try {
       const [{ mount }, model] = await Promise.all([module(), downloadModel(path, priority)]);
       await mount(container, model);
@@ -1307,7 +1327,7 @@ function loadVisibleModel(container, module, path, priority = "auto") {
       console.warn("3D preview unavailable", error);
     } finally {
       retry.disabled = false;
-      retry.textContent = "重试 3D";
+      retry.textContent = t("重试 3D");
     }
   }
 
@@ -1332,10 +1352,10 @@ function showStudio(interior) {
   room.removeAttribute("data-arriving");
   desk?.show(interior);
   if (!interior) {
+    const poster = room.querySelector(".room-art");
+    poster.alt = t("岭南工作室微缩全景，木格拱窗前有书桌，前景陈列着一艘双帆木船。");
     if (!miniatureStarted) {
       miniatureStarted = true;
-      const poster = room.querySelector(".room-art");
-      poster.alt = "岭南工作室微缩全景，木格拱窗前有书桌，前景陈列着一艘双帆木船。";
       poster.sizes = "(max-width: 820px) 100vw, 970px";
       poster.srcset = "./assets/workshop-diorama-760.webp?v=river-sash 760w, ./assets/workshop-diorama.webp?v=river-sash 1536w";
       poster.src = "./assets/workshop-diorama.webp?v=river-sash";
@@ -1344,12 +1364,12 @@ function showStudio(interior) {
       loadVisibleModel(room, () => import("./room.js"), "./assets/workshop-diorama.glb?v=river-sash");
     }
     document.querySelector("#room-instructions").textContent =
-      room.dataset["3d"] === "on" ? "拖动换视角 · 点纸签" : "点纸签打开档案";
+      room.dataset["3d"] === "on" ? t("拖动换视角 · 点纸签") : t("点纸签打开档案");
   }
   const name = interior ? "微缩全景" : "临江实景";
-  switchView.querySelector("span").textContent = name;
-  switchView.title = "切换到" + name;
-  room.setAttribute("aria-label", interior ? "临江工作室" : "工作室微缩全景");
+  switchView.querySelector("span").textContent = t(name);
+  switchView.title = (en ? "Switch to " : "切换到") + t(name);
+  room.setAttribute("aria-label", interior ? t("临江工作室") : t("工作室微缩全景"));
   switchView.hidden = !desk;
 }
 let startup,exhibitItem,preferInterior=true,unavailable=false;
@@ -1369,7 +1389,7 @@ function presentDesk(id,value) {
   if(currentRoute()!==id)return;
   exhibitItem=value;
   archive.toggleAttribute('data-readable',!!value.open);
-  windowAction.setAttribute('aria-label',value.open ? "阅读"+(value.entry?.title || value.entry?.region) : routes[id].action);
+  windowAction.setAttribute('aria-label',value.open ? (en ? "Read " : "阅读")+t(value.entry?.title || value.entry?.region) : t(routes[id].action));
   syncDesk();
 }
 function syncDesk() {
@@ -1393,6 +1413,38 @@ function syncDesk() {
   if(id==='now') showStudio(preferInterior);
   else if(exhibitItem) desk.exhibit(id,exhibitItem);
 }
+// Restore selections by record key, never by a translated label or sort order.
+let restoring;
+function changeLanguage() {
+  const panel = document.querySelector("#archive-panel");
+  const scroll = panel.scrollTop;
+  restoring = {
+    index: exhibitItem?.index,
+    expanded: new Set([...archiveBody.querySelectorAll(".project-archive details")].flatMap((item,i) => item.open ? [i] : [])),
+    filter: [...archiveBody.querySelectorAll(".archive-tags button")].findIndex(button => button.matches('[aria-pressed="true"]')),
+    place: archiveBody.querySelector(".trip-filters label:last-child select")?.value,
+    visit: archiveBody.querySelector(".trip-timeline select")?.selectedIndex,
+    sample: Number(archiveBody.querySelector(".travel-sample")?.dataset.sample || 0),
+  };
+  try {
+    applyLighting(room.dataset.light === "night");
+    paperSwitch.textContent = t(room.hasAttribute("data-no-labels") ? "显示纸签" : "收起纸签");
+    compose.replaceChildren(t("写邮件"), icon("arrow"));
+    copy.textContent = t("复制邮箱");
+    contactCard.querySelector(".contact-recipient").textContent = t("叶振鹏  收");
+    feedback.textContent = "";
+    windowNav.replaceChildren();
+    windowLinks();
+    delete archive.dataset.art;
+    if (data) renderOverview();
+    renderRoute();
+    if (room.hasAttribute("data-interior")) desk?.describe();
+    panel.scrollTop = scroll;
+  } finally {
+    restoring = undefined;
+  }
+}
+
 loadData();
 loadVisibleModel(document.querySelector("#portrait-view"), () => import("./scene.js"),
   "./assets/roam-operator.glb?v=classic-c04275e", "low");

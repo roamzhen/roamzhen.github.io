@@ -1,15 +1,16 @@
+import { en, t, count as quantity } from "./i18n.js";
 export function visitedPlaces(trips) {
   const places = new Map();
   for (const trip of trips.filter((entry) => entry.status === "已到访")) {
     for (const event of trip.events ?? []) {
       const key = JSON.stringify([event.place, event.latitude, event.longitude]);
       if (!places.has(key)) {
-        places.set(key, { name: event.place, latitude: event.latitude, longitude: event.longitude, visits: [] });
+        places.set(key, { key, name: t(event.place), latitude: event.latitude, longitude: event.longitude, visits: [] });
       }
       places.get(key).visits.push({ event, trip });
     }
   }
-  return [...places.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-Hans"));
+  return [...places.values()].sort((a, b) => a.name.localeCompare(b.name, en ? "en" : "zh-Hans"));
 }
 
 export function placePin(place, selectPlace) {
@@ -17,7 +18,7 @@ export function placePin(place, selectPlace) {
   pin.type = "button";
   pin.className = "trip-pin";
   pin.title = place.name;
-  pin.setAttribute("aria-label", place.name + "，" + place.visits.length + " 条到访事件");
+  pin.setAttribute("aria-label", place.name + " · " + quantity(place.visits.length, "条到访事件", "visit"));
   const label = document.createElement("span");
   label.className = "trip-pin-label";
   label.textContent = place.name;
@@ -65,9 +66,9 @@ export function chartFrame(node, places) {
   function control(text,name,action) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = text;
-    button.title = name;
-    button.setAttribute("aria-label", name);
+    button.textContent = t(text);
+    button.title = t(name);
+    button.setAttribute("aria-label", button.title);
     button.addEventListener("click",action);
     controls.append(button);
     return button;
@@ -80,10 +81,10 @@ export function chartFrame(node, places) {
     const lon = Math.abs(point.longitude)<=180 ? point.longitude : ((point.longitude + 540) % 360) - 180;
     const {km,bearing} = fromGuangzhou(lat,lon);
     const degrees = (value, axis) => Math.abs(value).toFixed(2) + "°" + axis[Number(value<0)];
-    write(title,selected?.name || (places.length ? "视野中心" : "暂无到访地"));
+    write(title,selected?.name || t(places.length ? "视野中心" : "暂无到访地"));
     write(coordinate,degrees(lat,"NS") + "  " + degrees(lon,"EW"));
-    const range = "距广州 " + km.toLocaleString("zh-CN") + " km";
-    const direction = km ? "初始方位 " + String(bearing).padStart(3,"0") + "°" : "广州原点";
+    const range = en ? km.toLocaleString("en") + " km from Guangzhou" : "距广州 " + km.toLocaleString("zh-CN") + " km";
+    const direction = km ? (en ? "Bearing " : "初始方位 ") + String(bearing).padStart(3,"0") + "°" : en ? "Guangzhou" : "广州原点";
     write(distance,range);
     write(heading,direction);
     const reading = title.textContent + " · " + range + " · " + direction;
@@ -139,7 +140,7 @@ function flatMap(places, selectPlace) {
   const map = document.createElement("div");
   map.className = "trip-atlas";
   map.setAttribute("role", "group");
-  map.setAttribute("aria-label", "已到访地点地图");
+  map.setAttribute("aria-label", t("已到访地点地图"));
   const { chart, control, read } = chartFrame(map, places);
   const world = document.createElement("div");
   world.className = "trip-atlas-world";
@@ -196,7 +197,7 @@ function flatMap(places, selectPlace) {
       button.type = "button";
       button.className = "trip-pin trip-cluster";
       button.textContent = group.pins.length;
-      button.setAttribute("aria-label", "放大查看这 " + group.pins.length + " 个地点");
+      button.setAttribute("aria-label", en ? "Zoom in on " + group.pins.length + " places" : "放大查看这 " + group.pins.length + " 个地点");
       button.style.left = group.x * 100 + "%";
       button.style.top = group.y * 100 + "%";
       button.addEventListener("click", () => {
